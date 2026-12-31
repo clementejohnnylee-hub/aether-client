@@ -1,0 +1,77 @@
+package aether.core;
+
+import java.util.*;
+import static aether.core.Module.Category.*;
+import static aether.core.Setting.*;
+
+/** The catalogue of mods and their settings. Game code reads these; it never redefines them. */
+public final class Modules {
+    private final Map<String, Module> byId = new LinkedHashMap<>();
+
+    public Modules() {
+        add(new Module("fps", "FPS Counter", HUD, true, new HudBox(0, 0), color("color", "Text colour", 0xFFFFFFFF), toggle("bg", "Background", true)));
+        add(new Module("cps", "CPS Counter", HUD, true, new HudBox(0, 0.08), color("color", "Text colour", 0xFFFFFFFF), toggle("right", "Show right clicks", true)));
+        add(new Module("ping", "Ping Display", HUD, false, new HudBox(0, 0.16), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("coords", "Coordinates", HUD, true, new HudBox(1, 0), toggle("facing", "Show facing", true), slider("decimals", "Decimals", 0, 0, 2)));
+        add(new Module("keystrokes", "Keystrokes", HUD, false, new HudBox(1, 0.35), color("pressed", "Pressed colour", 0xFF7C5CFF), toggle("mouse", "Mouse buttons", true), toggle("space", "Space bar", true)));
+        add(new Module("armor", "Armor Status", HUD, false, new HudBox(0, 0.6), choice("style", "Durability", "number", "percent", "bar")));
+        add(new Module("potions", "Potion Effects", HUD, false, new HudBox(1, 0.7), toggle("time", "Show time left", true)));
+        add(new Module("crosshair", "Crosshair", PVP, false, null, choice("shape", "Shape", "cross", "dot", "circle", "square"),
+                slider("size", "Size", 5, 1, 20), slider("gap", "Gap", 2, 0, 10), color("color", "Colour", 0xFFFFFFFF), toggle("outline", "Outline", true)));
+        add(new Module("sprint", "Toggle Sprint", PVP, false, new HudBox(0, 0.92), toggle("label", "Show status", true)));
+        add(new Module("zoom", "Zoom", VISUAL, true, null, choice("mode", "Button", "hold", "toggle"), slider("factor", "Magnification", 4, 1.5, 10), toggle("smooth", "Smooth", true)));
+    }
+
+    private void add(Module m) {
+        if (byId.put(m.id, m) != null) throw new IllegalStateException("duplicate module " + m.id);
+    }
+
+    public Module get(String id) {
+        Module m = byId.get(id);
+        if (m == null) throw new NoSuchElementException("no module " + id);
+        return m;
+    }
+
+    public Collection<Module> all() { return Collections.unmodifiableCollection(byId.values()); }
+
+    public List<Module> search(String query, Module.Category category) {
+        String q = query.strip().toLowerCase(Locale.ROOT);
+        return byId.values().stream()
+                .filter(m -> category == null || m.category == category)
+                .filter(m -> m.name.toLowerCase(Locale.ROOT).contains(q)).toList();
+    }
+
+    public Map<String, Object> save() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Module m : byId.values()) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("enabled", m.enabled);
+            Map<String, Object> s = new LinkedHashMap<>();
+            m.settings.values().forEach(x -> s.put(x.id, x.raw()));
+            o.put("settings", s);
+            if (m.hud != null) o.put("hud", List.of(m.hud.fx, m.hud.fy, m.hud.scale));
+            out.put(m.id, o);
+        }
+        return out;
+    }
+
+    /** Resets everything, then applies what is valid. Unknown or malformed entries are skipped. */
+    public void load(Map<String, Object> data) {
+        byId.values().forEach(Module::reset);
+        for (var e : data.entrySet()) {
+            Module m = byId.get(e.getKey());
+            if (m == null || !(e.getValue() instanceof Map<?, ?> o)) continue;
+            if (o.get("enabled") instanceof Boolean b) m.enabled = b;
+            if (o.get("settings") instanceof Map<?, ?> s) {
+                for (Setting x : m.settings.values()) x.set(s.get(x.id));
+            }
+            if (m.hud != null && o.get("hud") instanceof List<?> h && h.size() == 3
+                    && h.get(0) instanceof Number a && h.get(1) instanceof Number b && h.get(2) instanceof Number c
+                    && Double.isFinite(a.doubleValue()) && Double.isFinite(b.doubleValue())) {
+                m.hud.fx = Math.clamp(a.doubleValue(), 0.0, 1.0);
+                m.hud.fy = Math.clamp(b.doubleValue(), 0.0, 1.0);
+                m.hud.resize(c.doubleValue());
+            }
+        }
+    }
+}

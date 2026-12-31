@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "aether",
+	"version": "${version}",
+	"name": "Aether Client",
+	"description": "HUD, PvP and visual mods with a touch-friendly menu.",
+	"environment": "client",
+	"entrypoints": { "client": ["aether.client.AetherClient"] },
+	"mixins": ["aether.mixins.json"],
+	"depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
