@@ -29,7 +29,7 @@ import java.util.Map;
 /** The cosmetics locker: browse, try on, recolour and equip, with a live 3D preview. */
 public final class WardrobeScreen extends AetherScreen {
 	private static final String[] TABS = {"Wings", "Hats", "Capes", "Auras", "Particles", "Pets", "Extras", "Emotes"};
-	private static final int PREVIEW_W = 104, CARD_W = 57, CARD_H = 62;
+	private static final int PREVIEW_W = 104, CARD_W = 69, CARD_H = 62;
 	private static int tab;
 	private Cosmetic selected;
 	/** What the preview wears: the equipped items plus anything being tried on. */
