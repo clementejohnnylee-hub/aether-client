@@ -1,5 +1,6 @@
 package aether.client.gui;
 
+import aether.client.Ui;
 import aether.client.AetherClient;
 import aether.client.Hud;
 import aether.core.Module;
@@ -38,18 +39,18 @@ public final class HudEditorScreen extends Screen {
 			int[] b = Hud.draw(g, m, true);
 			if (b == null) continue;
 			boxes.put(m, b);
-			g.renderOutline(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2, m == selected ? AetherScreen.ACCENT : 0x80FFFFFF);
-			if (m == selected) g.fill(b[0] + b[2] - HANDLE / 2, b[1] + b[3] - HANDLE / 2, b[0] + b[2] + HANDLE / 2, b[1] + b[3] + HANDLE / 2, AetherScreen.ACCENT);
+			Ui.ring(g, b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4, 4, m == selected ? AetherScreen.ACCENT : 0x80FFFFFF);
+			if (m == selected) Ui.dot(g, b[0] + b[2], b[1] + b[3], HANDLE / 2f, AetherScreen.ACCENT);
 		}
 		String hint = selected == null ? "Drag a mod to move it" : selected.name + ": drag the corner to resize";
-		g.drawString(font, hint, (width - font.width(hint)) / 2, height / 2 - 30, 0xFFFFFFFF, true);
+		Ui.text(g, hint, (width - Ui.width(hint)) / 2, height / 2 - 30, 0xFFFFFFFF, true);
 		bar(g, "Done", width / 2 - 62);
 		bar(g, "Reset all", width / 2 + 2);
 	}
 
 	private void bar(GuiGraphics g, String label, int x) {
-		g.fill(x, height / 2 - 16, x + 60, height / 2, AetherScreen.ACCENT);
-		g.drawString(font, label, x + (60 - font.width(label)) / 2, height / 2 - 12, 0xFFFFFFFF, false);
+		Ui.round(g, x, height / 2 - 16, 60, 16, 6, AetherScreen.ACCENT);
+		Ui.text(g, label, x + (60 - Ui.width(label)) / 2, height / 2 - 12, 0xFFFFFFFF, false);
 	}
 
 	private boolean onBar(double x, double y, int left) {
@@ -79,7 +80,7 @@ public final class HudEditorScreen extends Screen {
 		for (var e : boxes.entrySet()) {
 			Module m = e.getKey();
 			int[] size = Hud.size(m.id);
-			if (m.hud.contains(x, y, width, height, size[0], size[1], TOUCH)) {
+			if (m.hud.contains(x - Hud.MARGIN, y - Hud.MARGIN, width - Hud.MARGIN * 2, height - Hud.MARGIN * 2, size[0], size[1], TOUCH)) {
 				selected = m;
 				grabX = x - e.getValue()[0];
 				grabY = y - e.getValue()[1];
@@ -95,7 +96,7 @@ public final class HudEditorScreen extends Screen {
 		if (b == null) return false;
 		int[] size = Hud.size(selected.id);
 		if (resizing) selected.hud.resize((event.x() - b[0]) / size[0]);
-		else if (moving) selected.hud.dragTo(event.x() - grabX, event.y() - grabY, width, height, size[0], size[1], 5);
+		else if (moving) selected.hud.dragTo(event.x() - grabX - Hud.MARGIN, event.y() - grabY - Hud.MARGIN, width - Hud.MARGIN * 2, height - Hud.MARGIN * 2, size[0], size[1], 5);
 		return true;
 	}
 

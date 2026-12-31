@@ -105,7 +105,7 @@ public class AetherClient implements ClientModInitializer {
 	private static void tick(Minecraft mc) {
 		if (customTitle && mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new TitleMenuScreen());
 		while (menuKey.consumeClick()) {
-			if (mc.screen == null) mc.setScreen(new ModsScreen(null));
+			if (mc.screen == null) mc.setScreen(new aether.client.gui.HubScreen());
 		}
 		Module zoom = module("zoom");
 		boolean toggle = zoom.setting("mode").choice().equals("toggle");

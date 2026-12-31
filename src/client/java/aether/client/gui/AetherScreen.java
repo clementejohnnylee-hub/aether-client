@@ -1,6 +1,7 @@
 package aether.client.gui;
 
 import aether.client.AetherClient;
+import aether.client.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -15,7 +16,7 @@ import java.util.function.DoubleConsumer;
  * never presses anything, and the panel is sized to the screen it is on.
  */
 public abstract class AetherScreen extends Screen {
-	static final int ACCENT = 0xFF7C5CFF, PANEL = 0xF0121220, CARD = 0xFF1F1F33, ON = 0xFF2E9E62, OFF = 0xFF55556A;
+	static final int ACCENT = 0xFF7C5CFF, PANEL = 0xEE0F1013, CARD = 0xFF1D1E23, ON = 0xFF2A9459, OFF = 0xFF41424B;
 	static final int ROW = 22;
 
 	private record Zone(String id, int x, int y, int w, int h, Runnable click, DoubleConsumer press) {
@@ -51,13 +52,34 @@ public abstract class AetherScreen extends Screen {
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		zones.clear();
 		scroll = Math.clamp(scroll, 0, maxScroll);
-		g.fill(left, top, left + panelW, top + panelH, PANEL);
-		g.fill(left, top, left + panelW, top + 2, ACCENT);
-		g.drawString(font, title, left + 8, top + 10, 0xFFFFFFFF, true);
-		button(g, "back", "Back", left + panelW - 48, top + 5, 42, OFF, mouseX, mouseY, this::onClose);
+		frame(g, mouseX, mouseY);
 		draw(g, mouseX, mouseY);
-		if (!status.isEmpty()) g.drawString(font, status, left + 8, top + panelH - 12, 0xFFB9B9D0, false);
+		if (!status.isEmpty()) Ui.text(g, status, left + 8, top + panelH - 12, Ui.MUTED, false);
 		super.render(g, mouseX, mouseY, partialTick);
+	}
+
+	/** The panel, its title and the close button. */
+	void frame(GuiGraphics g, int mouseX, int mouseY) {
+		panel(g);
+		Ui.text(g, title.getString(), left + 10, top + 8, Ui.WHITE, false);
+		iconButton(g, "back", Icons.Icon.CLOSE, left + panelW - 23, top + 5, mouseX, mouseY, this::onClose);
+	}
+
+	void panel(GuiGraphics g) {
+		Ui.round(g, left - 1, top - 1, panelW + 2, panelH + 2, 13, 0x38FFFFFF);
+		Ui.round(g, left, top, panelW, panelH, 12, 0xF20E0F13);
+	}
+
+	void iconButton(GuiGraphics g, String id, Icons.Icon icon, int x, int y, int mouseX, int mouseY, Runnable action) {
+		float lit = Ui.toward("icon" + id, over(mouseX, mouseY, x, y, 17, 16) ? 1 : 0);
+		Ui.round(g, x, y, 17, 16, 4, Ui.mix(0x20FFFFFF, 0x50FFFFFF, lit));
+		Ui.ring(g, x, y, 17, 16, 4, 0x2AFFFFFF);
+		Icons.draw(g, icon, x + 8, y + 8, 9, Ui.WHITE);
+		zone(id, x, y, 17, 16, action);
+	}
+
+	static boolean over(double mx, double my, int x, int y, int w, int h) {
+		return mx >= x && my >= y && mx < x + w && my < y + h;
 	}
 
 	void clip(GuiGraphics g, int from, int to) {
@@ -87,14 +109,10 @@ public abstract class AetherScreen extends Screen {
 	}
 
 	void button(GuiGraphics g, String id, String label, int x, int y, int w, int color, int mouseX, int mouseY, Runnable action) {
-		g.fill(x, y, x + w, y + 16, color);
-		if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 16) g.fill(x, y, x + w, y + 16, 0x30FFFFFF);
-		g.drawString(font, label, x + (w - font.width(label)) / 2, y + 4, 0xFFFFFFFF, false);
+		float lit = Ui.toward(getClass().getSimpleName() + id, over(mouseX, mouseY, x, y, w, 16) ? 1 : 0);
+		Ui.round(g, x, y, w, 16, 6, Ui.mix(color, 0xFF6A6B74, lit * 0.45f));
+		Ui.center(g, label, x + w / 2, y + 4, Ui.WHITE);
 		zone(id, x, y, w, 16, action);
-	}
-
-	void clearZones() {
-		zones.clear();
 	}
 
 	/** Centre of a clickable area in GUI coordinates, or null if it is not shown. */

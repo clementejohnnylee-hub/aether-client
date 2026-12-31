@@ -1,5 +1,6 @@
 package aether.client.gui;
 
+import aether.client.Ui;
 import aether.client.AetherClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -24,14 +25,14 @@ public final class KeybindsScreen extends AetherScreen {
 		String[] names = {"Open Mods Menu", "Zoom"};
 		for (int i = 0; i < keys.length; i++) {
 			KeyMapping k = keys[i];
-			g.drawString(font, names[i], left + 8, y + 4, 0xFFFFFFFF, false);
+			Ui.text(g, names[i], left + 8, y + 4, 0xFFFFFFFF, false);
 			String label = k == waiting ? "Press a key..." : k.getTranslatedKeyMessage().getString();
 			button(g, "key:" + i, label, left + panelW - 112, y, 106, k == waiting ? ACCENT : CARD, mouseX, mouseY, () -> waiting = k);
 			boolean clash = !k.isUnbound() && Arrays.stream(minecraft.options.keyMappings).anyMatch(other -> other != k && other.same(k));
-			if (clash) g.drawString(font, "Also used by another control", left + 8, y + 15, 0xFFFF8080, false);
+			if (clash) Ui.text(g, "Also used by another control", left + 8, y + 15, 0xFFFF8080, false);
 			y += ROW + 8;
 		}
-		g.drawString(font, "Tap a key button, then press the new key.", left + 8, y + 4, 0xFFB9B9D0, false);
+		Ui.text(g, "Tap a key button, then press the new key.", left + 8, y + 4, 0xFFB9B9D0, false);
 		button(g, "defaults", "Reset keys", left + 6, top + panelH - 34, 90, CARD, mouseX, mouseY, () -> {
 			for (KeyMapping k : keys) bind(k, k.getDefaultKey());
 		});

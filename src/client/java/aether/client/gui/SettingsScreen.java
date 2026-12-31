@@ -1,5 +1,6 @@
 package aether.client.gui;
 
+import aether.client.Ui;
 import aether.client.Hud;
 import aether.core.Module;
 import aether.core.Setting;
@@ -26,7 +27,7 @@ public final class SettingsScreen extends AetherScreen {
 		int y = from - (int) scroll;
 		int control = left + panelW / 2, w = panelW / 2 - 10;
 		for (Setting s : module.settings.values()) {
-			g.drawString(font, s.name, left + 8, y + 4, 0xFFFFFFFF, false);
+			Ui.text(g, s.name, left + 8, y + 4, 0xFFFFFFFF, false);
 			switch (s.type) {
 				case TOGGLE -> button(g, "opt:" + s.id, s.on() ? "ON" : "OFF", control, y, w, s.on() ? ON : OFF, mouseX, mouseY, () -> s.set(!s.on()));
 				case CHOICE -> button(g, "opt:" + s.id, s.choice(), control, y, w, CARD, mouseX, mouseY,
@@ -35,17 +36,17 @@ public final class SettingsScreen extends AetherScreen {
 					int each = w / COLORS.length;
 					for (int i = 0; i < COLORS.length; i++) {
 						int color = COLORS[i], x = control + i * each;
-						if (s.argb() == color) g.fill(x, y, x + each - 2, y + 16, 0xFFFFFFFF);
-						g.fill(x + 2, y + 2, x + each - 4, y + 14, color);
+						if (s.argb() == color) Ui.round(g, x, y, each - 2, 16, 5, 0xFFFFFFFF);
+						Ui.round(g, x + 2, y + 2, each - 6, 12, 4, color);
 						zone("opt:" + s.id + ":" + i, x, y, each - 2, 16, () -> s.set((double) (color & 0xFFFFFFFFL)));
 					}
 				}
 				case SLIDER -> {
 					double part = (s.number() - s.min) / (s.max - s.min);
-					g.fill(control, y, control + w, y + 16, CARD);
-					g.fill(control, y, control + (int) (w * part), y + 16, ACCENT);
+					Ui.round(g, control, y, w, 16, 6, CARD);
+					Ui.round(g, control, y, (float) (w * part), 16, 6, ACCENT);
 					String value = s.number() == Math.rint(s.number()) ? String.valueOf((int) s.number()) : String.format(Locale.ROOT, "%.1f", s.number());
-					g.drawString(font, value, control + (w - font.width(value)) / 2, y + 4, 0xFFFFFFFF, true);
+					Ui.text(g, value, control + (w - Ui.width(value)) / 2, y + 4, 0xFFFFFFFF, true);
 					slide("opt:" + s.id, control, y, w, 16, at -> s.set(Math.round((s.min + at * (s.max - s.min)) * 10) / 10.0));
 				}
 			}
@@ -55,7 +56,7 @@ public final class SettingsScreen extends AetherScreen {
 		if (module.id.equals("crosshair")) {
 			int cx = left + panelW / 4, cy = top + panelH - 50;
 			if (cy > from + module.settings.size() * ROW) {
-				if (module.setting("outline").on()) Hud.shape(g, module, cx, cy, 1, 0xFF000000);
+				if (module.setting("outline").on()) Hud.shape(g, module, cx, cy, 0.5f, 0xFF000000);
 				Hud.shape(g, module, cx, cy, 0, module.setting("color").argb());
 			}
 		}

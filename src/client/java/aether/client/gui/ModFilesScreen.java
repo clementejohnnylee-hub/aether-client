@@ -1,5 +1,6 @@
 package aether.client.gui;
 
+import aether.client.Ui;
 import aether.core.ModFolder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphics;
@@ -38,9 +39,9 @@ public final class ModFilesScreen extends AetherScreen {
 		clip(g, from, to);
 		int y = from - (int) scroll;
 		for (ModFolder.Entry e : entries) {
-			g.drawString(font, font.plainSubstrByWidth(e.name() + " " + e.version(), panelW - 76), left + 8, y + 4, 0xFFFFFFFF, false);
+			Ui.text(g, Ui.trim(e.name() + " " + e.version(), panelW - 76), left + 8, y + 4, 0xFFFFFFFF, false);
 			if (e.locked()) {
-				g.drawString(font, "Required", left + panelW - 56, y + 4, 0xFF8888A0, false);
+				Ui.text(g, "Required", left + panelW - 56, y + 4, 0xFF8888A0, false);
 			} else {
 				button(g, "file:" + e.id(), e.enabled() ? "ON" : "OFF", left + panelW - 58, y, 52, e.enabled() ? ON : OFF, mouseX, mouseY, () -> {
 					try {
@@ -55,6 +56,6 @@ public final class ModFilesScreen extends AetherScreen {
 			y += ROW;
 		}
 		unclip(g);
-		if (entries.isEmpty()) g.drawString(font, "No mod files in this instance", left + 8, from + 4, 0xFFB9B9D0, false);
+		if (entries.isEmpty()) Ui.text(g, "No mod files in this instance", left + 8, from + 4, 0xFFB9B9D0, false);
 	}
 }

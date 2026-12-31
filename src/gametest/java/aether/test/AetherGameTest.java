@@ -2,6 +2,7 @@ package aether.test;
 
 import aether.client.AetherClient;
 import aether.client.gui.AetherScreen;
+import aether.client.gui.HubScreen;
 import aether.client.gui.HudEditorScreen;
 import aether.client.gui.KeybindsScreen;
 import aether.client.gui.ModFilesScreen;
@@ -66,7 +67,10 @@ public class AetherGameTest implements FabricClientGameTest {
 
 			input.pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
 			context.waitTicks(10);
-			check("Right Shift opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
+			check("Right Shift opens the hub", mc -> mc.screen instanceof HubScreen);
+			context.takeScreenshot("hub");
+			click("Mods");
+			check("the hub opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
 			context.takeScreenshot("mods");
 			click("mod:keystrokes");
 			check("card enables Keystrokes", mc -> on("keystrokes"));
@@ -157,6 +161,14 @@ public class AetherGameTest implements FabricClientGameTest {
 			click("save");
 			check("Save creates a profile", mc -> screen(mc).centre("load:pvp") != null);
 			context.runOnClient(mc -> AetherClient.module("fps").enabled = false);
+			context.setScreen(() -> new ModsScreen(null));
+			context.waitTicks(5);
+			click("side:pvp");
+			check("the sidebar loads a profile", mc -> on("fps"));
+			context.takeScreenshot("mods-profiles");
+			context.runOnClient(mc -> AetherClient.module("fps").enabled = false);
+			context.setScreen(() -> new ProfilesScreen(null));
+			context.waitTicks(5);
 			click("load:pvp");
 			check("Load brings the profile back", mc -> on("fps"));
 			context.takeScreenshot("profiles-saved");

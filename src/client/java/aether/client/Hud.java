@@ -5,6 +5,9 @@ import aether.core.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,7 +23,8 @@ import java.util.Map;
 public final class Hud {
 	private static final Map<String, int[]> SIZES = new HashMap<>();
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-	private static final int BACK = 0x90101018;
+	private static final int BACK = 0x99101116;
+	public static final int MARGIN = 4;
 
 	static void render(GuiGraphics g) {
 		Minecraft mc = Minecraft.getInstance();
@@ -35,7 +39,7 @@ public final class Hud {
 	public static int[] draw(GuiGraphics g, Module m, boolean preview) {
 		int[] size = SIZES.getOrDefault(m.id, new int[] {60, 14});
 		HudBox box = m.hud;
-		int x = box.x(g.guiWidth(), size[0]), y = box.y(g.guiHeight(), size[1]);
+		int x = MARGIN + box.x(g.guiWidth() - MARGIN * 2, size[0]), y = MARGIN + box.y(g.guiHeight() - MARGIN * 2, size[1]);
 		g.pose().pushMatrix();
 		g.pose().translate((float) x, (float) y);
 		g.pose().scale((float) box.scale, (float) box.scale);
@@ -86,19 +90,11 @@ public final class Hud {
 			case "armor" -> {
 				return armor(g, m, preview);
 			}
+			case "compass" -> {
+				return compass(g, m);
+			}
 			case "potions" -> {
-				List<String> lines = new ArrayList<>();
-				if (player != null) {
-					float rate = mc.level.tickRateManager().tickrate();
-					for (MobEffectInstance effect : player.getActiveEffects()) {
-						String s = effect.getEffect().value().getDisplayName().getString();
-						if (effect.getAmplifier() > 0) s += " " + (effect.getAmplifier() + 1);
-						if (m.setting("time").on()) s += "  " + MobEffectUtil.formatDuration(effect, 1, rate).getString();
-						lines.add(s);
-					}
-				}
-				if (lines.isEmpty() && preview) lines.add("Speed  1:30");
-				return lines.isEmpty() ? null : text(g, 0xFFFFFFFF, true, lines.toArray(String[]::new));
+				return potions(g, m, preview);
 			}
 			default -> {
 				return null;
@@ -107,45 +103,88 @@ public final class Hud {
 	}
 
 	private static int[] text(GuiGraphics g, int color, boolean background, String... lines) {
-		var font = Minecraft.getInstance().font;
-		int w = 0;
-		for (String s : lines) w = Math.max(w, font.width(s));
-		w += 8;
-		int h = lines.length * 10 + 4;
-		if (background) g.fill(0, 0, w, h, BACK);
-		for (int i = 0; i < lines.length; i++) g.drawString(font, lines[i], 4, 3 + i * 10, color, true);
+		int w = 46;
+		for (String line : lines) w = Math.max(w, Ui.width(line) + 12);
+		int h = lines.length * 10 + 5;
+		if (background) Ui.round(g, 0, 0, w, h, 4, BACK);
+		for (int i = 0; i < lines.length; i++) {
+			Ui.text(g, lines[i], lines.length == 1 ? (w - Ui.width(lines[0])) / 2 : 6, 3 + i * 10, color, !background);
+		}
 		return new int[] {w, h};
 	}
 
-	private static void key(GuiGraphics g, Module m, String label, boolean down, int x, int y, int w, int h) {
-		var font = Minecraft.getInstance().font;
-		g.fill(x, y, x + w, y + h, down ? m.setting("pressed").argb() : BACK);
-		g.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, 0xFFFFFFFF, false);
+	private static void key(GuiGraphics g, Module m, String id, String label, boolean down, int x, int y, int w, int h) {
+		float press = Ui.toward("key-" + id, down ? 1 : 0);
+		Ui.round(g, x, y, w, h, 4, Ui.mix(BACK, m.setting("pressed").argb(), press));
+		if (label.isEmpty()) Ui.round(g, x + 20, y + h / 2f - 1, w - 40, 2, 1, Ui.WHITE);
+		else Ui.text(g, label, x + (w - Ui.width(label)) / 2, y + (h - 8) / 2, Ui.WHITE, false);
 	}
 
 	private static int[] keystrokes(GuiGraphics g, Module m) {
 		var o = Minecraft.getInstance().options;
-		key(g, m, "W", o.keyUp.isDown(), 23, 0, 22, 22);
-		key(g, m, "A", o.keyLeft.isDown(), 0, 23, 22, 22);
-		key(g, m, "S", o.keyDown.isDown(), 23, 23, 22, 22);
-		key(g, m, "D", o.keyRight.isDown(), 46, 23, 22, 22);
-		int y = 46;
+		key(g, m, "w", "W", o.keyUp.isDown(), 24, 0, 22, 22);
+		key(g, m, "a", "A", o.keyLeft.isDown(), 0, 24, 22, 22);
+		key(g, m, "s", "S", o.keyDown.isDown(), 24, 24, 22, 22);
+		key(g, m, "d", "D", o.keyRight.isDown(), 48, 24, 22, 22);
+		int y = 48;
 		if (m.setting("mouse").on()) {
-			key(g, m, "LMB", o.keyAttack.isDown(), 0, y, 33, 18);
-			key(g, m, "RMB", o.keyUse.isDown(), 35, y, 33, 18);
-			y += 19;
+			key(g, m, "lmb", "LMB", o.keyAttack.isDown(), 0, y, 34, 20);
+			key(g, m, "rmb", "RMB", o.keyUse.isDown(), 36, y, 34, 20);
+			y += 22;
 		}
 		if (m.setting("space").on()) {
-			key(g, m, "---", o.keyJump.isDown(), 0, y, 68, 12);
-			y += 13;
+			key(g, m, "space", "", o.keyJump.isDown(), 0, y, 70, 14);
+			y += 16;
 		}
-		return new int[] {68, y - 1};
+		return new int[] {70, y - 2};
+	}
+
+	/** A sliding strip of compass directions with the one you face in the middle. */
+	private static int[] compass(GuiGraphics g, Module m) {
+		var player = Minecraft.getInstance().player;
+		float yaw = player == null ? 0 : player.getYRot();
+		String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+		int w = 150;
+		Ui.round(g, 0, 0, w, 24, 4, BACK);
+		for (int i = 0; i < 24; i++) {
+			float delta = Mth.wrapDegrees(i * 15 - yaw);
+			if (Math.abs(delta) > 68) continue;
+			float x = w / 2f + delta, fade = 1 - Math.abs(delta) / 90;
+			Ui.round(g, x - 0.5f, 18, 1, i % 3 == 0 ? 4 : 2, 0, Ui.alpha(0xFFFFFF, (int) (200 * fade)));
+			if (i % 3 == 0) Ui.center(g, names[i / 3], Math.round(x), 6, Ui.alpha(0xFFFFFF, (int) (255 * fade)));
+		}
+		Ui.round(g, w / 2f - 0.75f, 1, 1.5f, 4, 0.75f, m.setting("color").argb());
+		return new int[] {w, 24};
+	}
+
+	private static int[] potions(GuiGraphics g, Module m, boolean preview) {
+		var mc = Minecraft.getInstance();
+		List<MobEffectInstance> effects = mc.player == null ? List.of() : new ArrayList<>(mc.player.getActiveEffects());
+		if (effects.isEmpty()) return preview ? text(g, 0xFFFFFFFF, true, "Potion effects") : null;
+		boolean time = m.setting("time").on();
+		List<String> names = new ArrayList<>(), times = new ArrayList<>();
+		int w = 70;
+		for (MobEffectInstance effect : effects) {
+			String name = effect.getEffect().value().getDisplayName().getString();
+			if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
+			names.add(name);
+			times.add(MobEffectUtil.formatDuration(effect, 1, mc.level.tickRateManager().tickrate()).getString());
+			w = Math.max(w, Ui.width(name) + 32);
+		}
+		int h = effects.size() * 24 + 3;
+		Ui.round(g, 0, 0, w, h, 4, BACK);
+		for (int i = 0; i < effects.size(); i++) {
+			int y = 3 + i * 24;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effects.get(i).getEffect()), 5, y + 2, 18, 18);
+			Ui.text(g, names.get(i), 27, y + (time ? 2 : 7), Ui.WHITE, false);
+			if (time) Ui.text(g, times.get(i), 27, y + 12, Ui.MUTED, false);
+		}
+		return new int[] {w, h};
 	}
 
 	private static int[] armor(GuiGraphics g, Module m, boolean preview) {
 		var player = Minecraft.getInstance().player;
-		var font = Minecraft.getInstance().font;
-		int row = 0, width = 18;
+				int row = 0, width = 18;
 		for (EquipmentSlot slot : ARMOR) {
 			ItemStack stack = player == null ? ItemStack.EMPTY : player.getItemBySlot(slot);
 			if (stack.isEmpty()) continue;
@@ -155,18 +194,18 @@ public final class Hud {
 				int color = left * 4 < max ? 0xFFFF6060 : 0xFFFFFFFF;
 				switch (m.setting("style").choice()) {
 					case "bar" -> {
-						g.fill(20, row * 18 + 7, 52, row * 18 + 10, BACK);
-						g.fill(20, row * 18 + 7, 20 + 32 * left / max, row * 18 + 10, color);
+						Ui.round(g, 20, row * 18 + 7, 32, 3, 1.5f, BACK);
+						Ui.round(g, 20, row * 18 + 7, 32f * left / max, 3, 1.5f, color);
 						width = Math.max(width, 52);
 					}
 					case "percent" -> {
 						String s = 100 * left / max + "%";
-						g.drawString(font, s, 20, row * 18 + 4, color, true);
-						width = Math.max(width, 20 + font.width(s));
+						Ui.text(g, s, 20, row * 18 + 4, color, true);
+						width = Math.max(width, 20 + Ui.width(s));
 					}
 					default -> {
-						g.drawString(font, String.valueOf(left), 20, row * 18 + 4, color, true);
-						width = Math.max(width, 20 + font.width(String.valueOf(left)));
+						Ui.text(g, String.valueOf(left), 20, row * 18 + 4, color, true);
+						width = Math.max(width, 20 + Ui.width(String.valueOf(left)));
 					}
 				}
 			}
@@ -179,41 +218,40 @@ public final class Hud {
 	static void crosshair(GuiGraphics g) {
 		Module m = AetherClient.module("crosshair");
 		int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
-		if (m.setting("outline").on()) {
-			shape(g, m, cx, cy, 1, 0xFF000000);
-		}
+		if (m.setting("outline").on()) shape(g, m, cx, cy, 0.5f, 0xFF000000);
 		shape(g, m, cx, cy, 0, m.setting("color").argb());
 	}
 
-	/** Draws the crosshair; grow=1 gives the outline behind it. */
-	public static void shape(GuiGraphics g, Module m, int cx, int cy, int grow, int color) {
-		int size = (int) Math.round(m.setting("size").number()), gap = (int) Math.round(m.setting("gap").number());
+	/** Draws the crosshair with rounded ends; grow above zero gives the outline behind it. */
+	public static void shape(GuiGraphics g, Module m, int cx, int cy, float grow, int color) {
+		float size = (float) m.setting("size").number(), gap = (float) m.setting("gap").number();
 		switch (m.setting("shape").choice()) {
 			case "cross" -> {
-				rect(g, cx - gap - size, cy, size, 1, grow, color);
-				rect(g, cx + gap + 1, cy, size, 1, grow, color);
-				rect(g, cx, cy - gap - size, 1, size, grow, color);
-				rect(g, cx, cy + gap + 1, 1, size, grow, color);
+				bar(g, cx - gap - size, cy - 0.5f, size, 1, grow, color);
+				bar(g, cx + gap, cy - 0.5f, size, 1, grow, color);
+				bar(g, cx - 0.5f, cy - gap - size, 1, size, grow, color);
+				bar(g, cx - 0.5f, cy + gap, 1, size, grow, color);
 			}
-			case "dot" -> rect(g, cx - size / 4, cy - size / 4, Math.max(1, size / 2), Math.max(1, size / 2), grow, color);
+			case "dot" -> Ui.dot(g, cx, cy, Math.max(1, size / 3) + grow, color);
 			case "square" -> {
-				int r = size + gap;
-				rect(g, cx - r, cy - r, r * 2 + 1, 1, grow, color);
-				rect(g, cx - r, cy + r, r * 2 + 1, 1, grow, color);
-				rect(g, cx - r, cy - r + 1, 1, r * 2 - 1, grow, color);
-				rect(g, cx + r, cy - r + 1, 1, r * 2 - 1, grow, color);
+				float r = size + gap;
+				bar(g, cx - r, cy - r, r * 2, 1, grow, color);
+				bar(g, cx - r, cy + r - 1, r * 2, 1, grow, color);
+				bar(g, cx - r, cy - r, 1, r * 2, grow, color);
+				bar(g, cx + r - 1, cy - r, 1, r * 2, grow, color);
 			}
 			default -> {
-				int r = size + gap, steps = r * 8;
+				float r = size + gap;
+				int steps = (int) (r * 10);
 				for (int i = 0; i < steps; i++) {
 					double a = i * Math.PI * 2 / steps;
-					rect(g, cx + (int) Math.round(Math.cos(a) * r), cy + (int) Math.round(Math.sin(a) * r), 1, 1, grow, color);
+					Ui.dot(g, cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r, 0.6f + grow, color);
 				}
 			}
 		}
 	}
 
-	private static void rect(GuiGraphics g, int x, int y, int w, int h, int grow, int color) {
-		g.fill(x - grow, y - grow, x + w + grow, y + h + grow, color);
+	private static void bar(GuiGraphics g, float x, float y, float w, float h, float grow, int color) {
+		Ui.round(g, x - grow, y - grow, w + grow * 2, h + grow * 2, 0.5f, color);
 	}
 }
