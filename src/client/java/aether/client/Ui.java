@@ -22,7 +22,7 @@ public final class Ui {
 	public static final int WHITE = 0xFFFFFFFF, MUTED = 0xFF9FA0A9, PANEL = 0xEE0F1013, CARD = 0xFF1D1E23,
 			CARD_HOVER = 0xFF2C2D34, OFF = 0xFF41424B;
 	public static int accent() {
-		return 0xFF7C5CFF;
+		return 0xFFFFFFFF;
 	}
 
 	public static int alpha(int color, int alpha) {
@@ -180,15 +180,14 @@ public final class Ui {
 		round(g, cx - radius, cy - radius, radius * 2, radius * 2, radius, color);
 	}
 
-	/** The Aether mark: a peaked A inside a tilted orbit, painted at screen resolution. */
+	/** The Aether mark: a peaked A whose crossbar is a four point star. */
 	public static void logo(GuiGraphics g, float cx, float cy, float size, int color) {
 		int px = Math.max(16, Math.round(size * density(g)));
 		Identifier id = image("logo" + px, px, px, 4, (x, y) -> {
 			double u = x / px - 0.5, v = y / px - 0.5;
-			boolean legs = line(u, v, 0, -0.38, -0.25, 0.34) || line(u, v, 0, -0.38, 0.25, 0.34);
-			double a = u * 0.94 + v * -0.34, b = u * 0.34 + v * 0.94 - 0.03;
-			double orbit = Math.hypot(a / 0.47, b / 0.14);
-			return legs || Math.abs(orbit - 1) < 0.1 && (b > 0 || Math.abs(a) > 0.2) ? 0xFFFFFFFF : 0;
+			boolean legs = line(u, v, -0.02, -0.38, -0.33, 0.36) || line(u, v, 0.02, -0.38, 0.33, 0.36);
+			boolean star = Math.sqrt(Math.abs(u)) + Math.sqrt(Math.abs(v - 0.17)) < 0.43;
+			return legs || star ? 0xFFFFFFFF : 0;
 		});
 		g.pose().pushMatrix();
 		g.pose().translate(cx - size / 2, cy - size / 2);

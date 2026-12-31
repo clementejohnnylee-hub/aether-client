@@ -2,7 +2,7 @@ package aether.test;
 
 import aether.client.AetherClient;
 import aether.client.gui.AetherScreen;
-import aether.client.gui.HubScreen;
+import aether.client.gui.EmoteWheelScreen;
 import aether.client.gui.HudEditorScreen;
 import aether.client.gui.KeybindsScreen;
 import aether.client.gui.ModFilesScreen;
@@ -25,6 +25,7 @@ import java.util.Locale;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import org.lwjgl.glfw.GLFW;
 
@@ -60,6 +61,10 @@ public class AetherGameTest implements FabricClientGameTest {
 		check("Multiplayer opens", mc -> !(mc.screen instanceof TitleMenuScreen));
 		context.setScreen(TitleMenuScreen::new);
 		context.waitTicks(5);
+		click("language");
+		check("Language opens", mc -> mc.screen instanceof LanguageSelectScreen);
+		context.setScreen(TitleMenuScreen::new);
+		context.waitTicks(5);
 		click("options");
 		check("Options opens", mc -> mc.screen instanceof OptionsScreen);
 		context.runOnClient(mc -> AetherClient.customTitle = false);
@@ -74,10 +79,10 @@ public class AetherGameTest implements FabricClientGameTest {
 
 			input.pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
 			context.waitTicks(10);
-			check("Right Shift opens the hub", mc -> mc.screen instanceof HubScreen);
+			check("Right Shift opens the HUD layout", mc -> mc.screen instanceof HudEditorScreen);
 			context.takeScreenshot("hub");
 			click("Mods");
-			check("the hub opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
+			check("the MODS button opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
 			context.takeScreenshot("mods");
 			click("mod:keystrokes");
 			check("card enables Keystrokes", mc -> on("keystrokes"));
@@ -224,12 +229,12 @@ public class AetherGameTest implements FabricClientGameTest {
 			mc.gui.getChat().clearMessages(false);
 			mc.getToastManager().clear();
 		});
-		context.setScreen(HubScreen::new);
+		context.setScreen(() -> new HudEditorScreen(null));
 		context.waitTicks(5);
 		click("Wardrobe");
-		check("the hub opens the wardrobe", mc -> mc.screen instanceof WardrobeScreen);
+		check("the layout screen opens cosmetics", mc -> mc.screen instanceof WardrobeScreen);
 		for (String[] pick : new String[][] {{"Wings", "wings_seraph"}, {"Hats", "hat_crown"}, {"Capes", "cape_galaxy"},
-				{"Auras", "aura_flame"}, {"Particles", "fx_hearts"}, {"Pets", "pet_saturn"}, {"Extras", "back_swords"}}) {
+				{"Auras", "aura_flame"}, {"Particles", "fx_hearts"}, {"Pets", "pet_dragon"}, {"Extras", "back_swords"}}) {
 			click("cat:" + pick[0]);
 			click("item:" + pick[1]);
 			click("equip");
@@ -266,6 +271,15 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.runOnClient(mc -> Emotes.play("stop"));
 		context.waitTicks(3);
 		check("the camera returns afterwards", mc -> mc.options.getCameraType() == CameraType.FIRST_PERSON);
+
+		input.pressKey(GLFW.GLFW_KEY_B);
+		context.waitTicks(10);
+		check("B opens the emote wheel", mc -> mc.screen instanceof EmoteWheelScreen);
+		context.takeScreenshot("emote-wheel");
+		click("wheel:dance");
+		check("tapping a slice plays it", mc -> mc.screen == null && "dance".equals(Emotes.current()));
+		context.runOnClient(mc -> Emotes.play("stop"));
+		context.waitTicks(3);
 
 		context.setScreen(() -> new WardrobeScreen(null));
 		context.waitTicks(5);

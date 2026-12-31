@@ -41,7 +41,6 @@ public final class Wardrobe {
 		add("hat_witch", "Witch Hat", "A crooked hat with a lucky charm.", HAT, EPIC, 0xFF2C2440, HEAD, Shapes::witchHat);
 		add("hat_santa", "Holiday Hat", "Warm red with a bouncing tip.", HAT, RARE, 0xFFD0303F, HEAD, Shapes::santaHat);
 
-		cape("cape_saturn", "Ringed Planet", "A ringed planet on deep space.", COMMON, 0xFFF7E7B8, false);
 		cape("cape_nebula", "Nebula", "Violet clouds and pinprick stars.", COMMON, 0xFF7597DE, false);
 		cape("cape_sunset", "Sunset", "A sun sinking into dusk.", COMMON, 0xFFFF512F, false);
 		cape("cape_emerald", "Emerald", "Bold diagonal stripes.", COMMON, 0xFF0F9B6C, false);
@@ -67,7 +66,6 @@ public final class Wardrobe {
 		add("fx_magic", "Arcane Spiral", "Two trails of magic circling you.", PARTICLES, LEGENDARY, 0xFFB06CFF, ROOT, Shapes::magic);
 		add("fx_snow", "Snowfall", "Your own gentle snow.", PARTICLES, COMMON, 0xFFEAF6FF, ROOT, Shapes::snow);
 
-		add("pet_saturn", "Mini Planet", "A tiny ringed friend.", PET, LEGENDARY, 0xFFDDB97A, ROOT, Shapes::petSaturn);
 		add("pet_slime", "Bouncy Slime", "Hops along beside you.", PET, COMMON, 0xFF6FD35A, ROOT, Shapes::petSlime);
 		add("pet_ghost", "Boo", "A friendly floating ghost.", PET, RARE, 0xFFEDEBFA, ROOT, Shapes::petGhost);
 		add("pet_bee", "Buzz", "A very busy bee.", PET, RARE, 0xFFF5C23B, ROOT, Shapes::petBee);
@@ -78,7 +76,6 @@ public final class Wardrobe {
 
 		add("back_swords", "Twin Blades", "Crossed swords with glowing cores.", BACK, EPIC, 0xFF5FD8FF, BODY, Shapes::swords);
 		add("back_pack", "Explorer Pack", "Backpack with a bedroll.", BACK, COMMON, 0xFF9A6236, BODY, Shapes::backpack);
-		add("back_shield", "Orbit Guard", "A shield bearing the ringed crest.", BACK, RARE, 0xFF31407A, BODY, Shapes::shield);
 		add("back_jetpack", "Jetpack", "Twin boosters with live flames.", BACK, EPIC, 0xFFD0453C, BODY, Shapes::jetpack);
 		add("back_crystals", "Orbit Crystals", "Gems that hover behind you.", BACK, LEGENDARY, 0xFFB06CFF, BODY, Shapes::crystals);
 		add("face_kitsune", "Kitsune Mask", "Painted fox spirit mask.", FACE, EPIC, 0xFFD6303F, HEAD, Shapes::kitsune);
@@ -87,7 +84,6 @@ public final class Wardrobe {
 		add("hat_headband", "Tail Bandana", "A headband with two loose ends.", HAT, RARE, 0xFF2D6CDF, HEAD, Shapes::headband);
 		add("face_glasses", "Round Specs", "Thin round glasses.", FACE, COMMON, 0xFFC9A465, HEAD, Shapes::glasses);
 		add("halo_angel", "Halo", "A floating ring of light.", HALO, RARE, 0xFFFFE08A, HEAD, Shapes::angelHalo);
-		add("halo_saturn", "Orbit Ring", "Rings and a moon around your head.", HALO, LEGENDARY, 0xFFF2CE7E, HEAD, Shapes::saturnRing);
 		add("halo_stars", "Star Circlet", "Six stars that circle above.", HALO, EPIC, 0xFFFFE680, HEAD, Shapes::starCrown);
 		add("aura_flame", "Inferno Aura", "Flames circling your feet.", AURA, EPIC, 0xFFFF6A1F, ROOT, Shapes::flameAura);
 		add("aura_runes", "Rune Circle", "An ancient seal under you.", AURA, LEGENDARY, 0xFF7FB8FF, ROOT, Shapes::runeCircle);

@@ -42,10 +42,11 @@ public final class ModsScreen extends AetherScreen {
 		Ui.logo(g, left + 16, top + 14, 20, Ui.WHITE);
 		Ui.text(g, "AETHER", left + 30, top + 10, Ui.WHITE, false);
 		String[] pages = {"Wardrobe", "Profiles", "Mod Files", "Keybinds"};
+		String[] labels = {"COSMETICS", "PROFILES", "MOD FILES", "KEYBINDS"};
 		int room = panelW - SIDE - 34, w = room / pages.length;
 		for (int i = 0; i < pages.length; i++) {
 			int page = i;
-			button(g, "page:" + pages[i], pages[i], left + SIDE + 4 + i * w, top + 6, w - 4, CARD, mouseX, mouseY, () -> minecraft.setScreen(switch (page) {
+			button(g, "page:" + pages[i], labels[i], left + SIDE + 4 + i * w, top + 6, w - 4, CARD, mouseX, mouseY, () -> minecraft.setScreen(switch (page) {
 				case 0 -> new WardrobeScreen(this);
 				case 1 -> new ProfilesScreen(this);
 				case 2 -> new ModFilesScreen(this);

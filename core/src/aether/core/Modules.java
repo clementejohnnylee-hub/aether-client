@@ -13,8 +13,8 @@ public final class Modules {
         add(new Module("cps", "CPS Counter", HUD, true, new HudBox(0, 0.08), color("color", "Text colour", 0xFFFFFFFF), toggle("right", "Show right clicks", true)));
         add(new Module("ping", "Ping Display", HUD, false, new HudBox(0, 0.16), color("color", "Text colour", 0xFFFFFFFF)));
         add(new Module("coords", "Coordinates", HUD, true, new HudBox(1, 0), toggle("facing", "Show facing", true), slider("decimals", "Decimals", 0, 0, 2)));
-        add(new Module("keystrokes", "Keystrokes", HUD, false, new HudBox(1, 0.35), color("pressed", "Pressed colour", 0xFF7C5CFF), toggle("mouse", "Mouse buttons", true), toggle("space", "Space bar", true)));
-        add(new Module("compass", "Compass", HUD, true, new HudBox(0.5, 0), color("color", "Marker colour", 0xFF7C5CFF)));
+        add(new Module("keystrokes", "Keystrokes", HUD, false, new HudBox(1, 0.35), color("pressed", "Pressed colour", 0xFFFFFFFF), toggle("mouse", "Mouse buttons", true), toggle("space", "Space bar", true)));
+        add(new Module("compass", "Compass", HUD, true, new HudBox(0.5, 0), color("color", "Marker colour", 0xFFFFFFFF)));
         add(new Module("armor", "Armor Status", HUD, false, new HudBox(0, 0.6), choice("style", "Durability", "number", "percent", "bar")));
         add(new Module("potions", "Potion Effects", HUD, false, new HudBox(1, 0.7), toggle("time", "Show time left", true)));
         add(new Module("crosshair", "Crosshair", PVP, false, null, choice("shape", "Shape", "cross", "dot", "circle", "square"),

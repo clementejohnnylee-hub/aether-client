@@ -42,7 +42,7 @@ public class AetherClient implements ClientModInitializer {
 	private static final Logger LOG = LoggerFactory.getLogger("aether");
 
 	public static ProfileStore profiles;
-	public static KeyMapping menuKey, zoomKey;
+	public static KeyMapping menuKey, zoomKey, emoteKey;
 	/** Turned off by the automated test, which needs the vanilla title screen. */
 	public static boolean customTitle = true;
 
@@ -69,6 +69,8 @@ public class AetherClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("aether", "main"));
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 		zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+
+		emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST, Identifier.fromNamespaceAndPath("aether", "hud"), (g, delta) -> Hud.render(g));
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
@@ -128,7 +130,10 @@ public class AetherClient implements ClientModInitializer {
 			cameraBefore = null;
 		}
 		while (menuKey.consumeClick()) {
-			if (mc.screen == null) mc.setScreen(new aether.client.gui.HubScreen());
+			if (mc.screen == null) mc.setScreen(new aether.client.gui.HudEditorScreen(null));
+		}
+		while (emoteKey.consumeClick()) {
+			if (mc.screen == null) mc.setScreen(new aether.client.gui.EmoteWheelScreen());
 		}
 		Module zoom = module("zoom");
 		boolean toggle = zoom.setting("mode").choice().equals("toggle");

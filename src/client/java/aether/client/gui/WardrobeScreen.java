@@ -29,7 +29,7 @@ import java.util.Map;
 /** The cosmetics locker: browse, try on, recolour and equip, with a live 3D preview. */
 public final class WardrobeScreen extends AetherScreen {
 	private static final String[] TABS = {"Wings", "Hats", "Capes", "Auras", "Particles", "Pets", "Extras", "Emotes"};
-	private static final int PREVIEW_W = 104, CARD_W = 69, CARD_H = 62;
+	private static final int SIDE = 66, PREVIEW_W = 104, CARD_W = 69, CARD_H = 62;
 	private static int tab;
 	private Cosmetic selected;
 	/** What the preview wears: the equipped items plus anything being tried on. */
@@ -39,28 +39,28 @@ public final class WardrobeScreen extends AetherScreen {
 	private boolean spinning;
 
 	public WardrobeScreen(Screen parent) {
-		super("Wardrobe", parent);
+		super("Cosmetics", parent);
 		select(tab);
 	}
 
 	private int previewX() {
-		return left + 6;
+		return left + panelW - PREVIEW_W - 6;
 	}
 
 	private int previewY() {
-		return top + 44;
+		return top + 26;
 	}
 
 	private int previewH() {
-		return panelH - 66;
+		return panelH - 48;
 	}
 
 	private int gridX() {
-		return left + PREVIEW_W + 12;
+		return left + SIDE + 10;
 	}
 
 	private int gridW() {
-		return panelW - PREVIEW_W - 18;
+		return panelW - SIDE - PREVIEW_W - 22;
 	}
 
 	private int gridBottom() {
@@ -97,10 +97,9 @@ public final class WardrobeScreen extends AetherScreen {
 			trying.clear();
 			Outfits.save();
 		});
-		int w = (panelW - 12) / TABS.length;
 		for (int i = 0; i < TABS.length; i++) {
 			int index = i;
-			button(g, "cat:" + TABS[i], TABS[i], left + 6 + i * w, top + 24, w - 2, tab == i ? ACCENT : CARD, mouseX, mouseY, () -> select(index));
+			button(g, "cat:" + TABS[i], TABS[i], left + 6, top + 26 + i * 19, SIDE, tab == i ? ACCENT : CARD, mouseX, mouseY, () -> select(index));
 		}
 		preview(g, mouseX, mouseY);
 		if (emotes()) emoteList(g, mouseX, mouseY);
@@ -112,8 +111,8 @@ public final class WardrobeScreen extends AetherScreen {
 
 	private void preview(GuiGraphics g, int mouseX, int mouseY) {
 		int x = previewX(), y = previewY(), h = previewH();
-		Ui.round(g, x, y, PREVIEW_W, h, 9, 0xFF2A2650);
-		Ui.round(g, x + 1, y + 1, PREVIEW_W - 2, h - 2, 8, 0xFF12102A);
+		Ui.round(g, x, y, PREVIEW_W, h, 9, 0xFF3A3A40);
+		Ui.round(g, x + 1, y + 1, PREVIEW_W - 2, h - 2, 8, 0xFF101012);
 		zoomShown += (zoom - zoomShown) * 0.25f;
 		if (!spinning) {
 			spin += spinSpeed;
@@ -202,8 +201,7 @@ public final class WardrobeScreen extends AetherScreen {
 		int x = gridX(), y = gridBottom() + 4, w = gridW();
 		Ui.round(g, x, y, w, 46, 9, 0x70000000);
 		Ui.text(g, c.name, x + 8, y + 5, Ui.WHITE, false);
-		Ui.text(g, c.rarity.label, x + 14 + Ui.width(c.name), y + 5, c.rarity.color, false);
-		Ui.text(g, Ui.trim(c.description, w - 16), x + 8, y + 15, Ui.MUTED, false);
+		Ui.text(g, c.rarity.label, x + 8, y + 15, c.rarity.color, false);
 		boolean equipped = Wardrobe.isEquipped(c);
 		button(g, "equip", equipped ? "Unequip" : "Equip", x + 6, y + 27, 62, equipped ? OFF : ON, mouseX, mouseY, () -> {
 			if (equipped) {

@@ -21,8 +21,8 @@ public final class KeybindsScreen extends AetherScreen {
 	@Override
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
 		int y = top + 30;
-		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey};
-		String[] names = {"Open Mods Menu", "Zoom"};
+		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey, AetherClient.emoteKey};
+		String[] names = {"Open Mods Menu", "Zoom", "Emote Wheel"};
 		for (int i = 0; i < keys.length; i++) {
 			KeyMapping k = keys[i];
 			Ui.text(g, names[i], left + 8, y + 4, 0xFFFFFFFF, false);

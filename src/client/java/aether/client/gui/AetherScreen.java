@@ -16,7 +16,7 @@ import java.util.function.DoubleConsumer;
  * never presses anything, and the panel is sized to the screen it is on.
  */
 public abstract class AetherScreen extends Screen {
-	static final int ACCENT = 0xFF7C5CFF, PANEL = 0xEE0F1013, CARD = 0xFF1D1E23, ON = 0xFF2A9459, OFF = 0xFF41424B;
+	static final int ACCENT = 0xFF5A5C66, PANEL = 0xEE0F1013, CARD = 0xFF1D1E23, ON = 0xFF2A9459, OFF = 0xFF41424B;
 	static final int ROW = 22;
 
 	private record Zone(String id, int x, int y, int w, int h, Runnable click, DoubleConsumer press) {
@@ -66,8 +66,8 @@ public abstract class AetherScreen extends Screen {
 	}
 
 	void panel(GuiGraphics g) {
-		Ui.round(g, left - 1, top - 1, panelW + 2, panelH + 2, 13, 0x38FFFFFF);
-		Ui.round(g, left, top, panelW, panelH, 12, 0xF20E0F13);
+		Ui.round(g, left - 1, top - 1, panelW + 2, panelH + 2, 5, 0x30FFFFFF);
+		Ui.round(g, left, top, panelW, panelH, 4, 0xE8141416);
 	}
 
 	void iconButton(GuiGraphics g, String id, Icons.Icon icon, int x, int y, int mouseX, int mouseY, Runnable action) {
@@ -110,9 +110,13 @@ public abstract class AetherScreen extends Screen {
 
 	void button(GuiGraphics g, String id, String label, int x, int y, int w, int color, int mouseX, int mouseY, Runnable action) {
 		float lit = Ui.toward(getClass().getSimpleName() + id, over(mouseX, mouseY, x, y, w, 16) ? 1 : 0);
-		Ui.round(g, x, y, w, 16, 6, Ui.mix(color, 0xFF6A6B74, lit * 0.45f));
+		Ui.round(g, x, y, w, 16, 3, Ui.mix(color, 0xFF6A6B74, lit * 0.45f));
 		Ui.center(g, label, x + w / 2, y + 4, Ui.WHITE);
 		zone(id, x, y, w, 16, action);
+	}
+
+	boolean onZone(double x, double y) {
+		return at(x, y) != null;
 	}
 
 	/** Centre of a clickable area in GUI coordinates, or null if it is not shown. */

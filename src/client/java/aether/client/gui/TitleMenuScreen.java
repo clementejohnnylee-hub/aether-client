@@ -3,6 +3,7 @@ package aether.client.gui;
 import aether.client.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
@@ -28,15 +29,21 @@ public final class TitleMenuScreen extends AetherScreen {
 		int cx = width / 2, mid = height / 2;
 		int logo = Math.max(28, Math.min(64, mid - 34));
 		Ui.logo(g, cx, mid - 24 - logo / 2f, logo, Ui.WHITE);
-		Ui.center(g, "A E T H E R   C L I E N T", cx, mid - 22, Ui.WHITE);
+		Ui.center(g, "AETHER CLIENT", cx, mid - 22, Ui.WHITE);
+		String account = minecraft.getUser().getName();
+		Ui.round(g, 6, 6, Ui.width(account) + 26, 17, 3, 0x30FFFFFF);
+		Icons.draw(g, Icons.Icon.PERSON, 15, 14, 9, Ui.WHITE);
+		Ui.text(g, account, 24, 10, Ui.WHITE, false);
 
 		int w = Math.min(200, width - 40);
 		wide(g, "single", "SINGLEPLAYER", cx - w / 2, mid, w, mouseX, mouseY, () -> minecraft.setScreen(new SelectWorldScreen(this)));
 		wide(g, "multi", "MULTIPLAYER", cx - w / 2, mid + 22, w, mouseX, mouseY, () -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
 
-		iconButton(g, "wardrobe", Icons.Icon.SHIRT, cx - 32, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
-		iconButton(g, "mods", Icons.Icon.GRID, cx - 9, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
-		iconButton(g, "options", Icons.Icon.GEAR, cx + 14, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+		iconButton(g, "mods", Icons.Icon.GRID, cx - 41, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
+		iconButton(g, "wardrobe", Icons.Icon.SHIRT, cx - 19, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
+		iconButton(g, "options", Icons.Icon.GEAR, cx + 3, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+		iconButton(g, "language", Icons.Icon.GLOBE, cx + 25, height - 26, mouseX, mouseY,
+				() -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
 		iconButton(g, "quit", Icons.Icon.CLOSE, width - 25, 8, mouseX, mouseY, minecraft::stop);
 		Ui.text(g, "Aether Client 1.21.11", 6, height - 12, 0x90FFFFFF, false);
 	}

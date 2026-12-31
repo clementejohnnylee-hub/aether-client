@@ -23,7 +23,7 @@ import java.util.Map;
 public final class Hud {
 	private static final Map<String, int[]> SIZES = new HashMap<>();
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-	private static final int BACK = 0x99101116;
+	private static final int BACK = 0x6F000000;
 	public static final int MARGIN = 4;
 
 	static void render(GuiGraphics g) {
@@ -106,7 +106,7 @@ public final class Hud {
 		int w = 46;
 		for (String line : lines) w = Math.max(w, Ui.width(line) + 12);
 		int h = lines.length * 10 + 5;
-		if (background) Ui.round(g, 0, 0, w, h, 4, BACK);
+		if (background) g.fill(0, 0, w, h, BACK);
 		for (int i = 0; i < lines.length; i++) {
 			Ui.text(g, lines[i], lines.length == 1 ? (w - Ui.width(lines[0])) / 2 : 6, 3 + i * 10, color, !background);
 		}
@@ -115,9 +115,13 @@ public final class Hud {
 
 	private static void key(GuiGraphics g, Module m, String id, String label, boolean down, int x, int y, int w, int h) {
 		float press = Ui.toward("key-" + id, down ? 1 : 0);
-		Ui.round(g, x, y, w, h, 4, Ui.mix(BACK, m.setting("pressed").argb(), press));
-		if (label.isEmpty()) Ui.round(g, x + 20, y + h / 2f - 1, w - 40, 2, 1, Ui.WHITE);
-		else Ui.text(g, label, x + (w - Ui.width(label)) / 2, y + (h - 8) / 2, Ui.WHITE, false);
+		int pressed = m.setting("pressed").argb();
+		g.fill(x, y, x + w, y + h, Ui.mix(BACK, pressed, press));
+		// Text turns dark on a light key so it stays readable.
+		boolean bright = (pressed >> 16 & 255) * 3 + (pressed >> 8 & 255) * 6 + (pressed & 255) > 1300;
+		int color = bright ? Ui.mix(Ui.WHITE, 0xFF101014, press) : Ui.WHITE;
+		if (label.isEmpty()) g.fill(x + 20, y + h / 2 - 1, x + w - 20, y + h / 2 + 1, color);
+		else Ui.text(g, label, x + (w - Ui.width(label)) / 2, y + (h - 8) / 2, color, false);
 	}
 
 	private static int[] keystrokes(GuiGraphics g, Module m) {
@@ -145,7 +149,7 @@ public final class Hud {
 		float yaw = player == null ? 0 : player.getYRot();
 		String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 		int w = 150;
-		Ui.round(g, 0, 0, w, 24, 4, BACK);
+		g.fill(0, 0, w, 24, BACK);
 		for (int i = 0; i < 24; i++) {
 			float delta = Mth.wrapDegrees(i * 15 - yaw);
 			if (Math.abs(delta) > 68) continue;
@@ -172,7 +176,7 @@ public final class Hud {
 			w = Math.max(w, Ui.width(name) + 32);
 		}
 		int h = effects.size() * 24 + 3;
-		Ui.round(g, 0, 0, w, h, 4, BACK);
+		g.fill(0, 0, w, h, BACK);
 		for (int i = 0; i < effects.size(); i++) {
 			int y = 3 + i * 24;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effects.get(i).getEffect()), 5, y + 2, 18, 18);
