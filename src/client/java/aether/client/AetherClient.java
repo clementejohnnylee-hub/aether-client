@@ -1,6 +1,11 @@
 package aether.client;
 
+import aether.client.cosmetics.CosmeticLayer;
+import aether.client.cosmetics.Outfits;
 import aether.client.gui.ModsScreen;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import aether.client.gui.TitleMenuScreen;
 import aether.core.ClickCounter;
 import aether.core.Module;
@@ -43,6 +48,7 @@ public class AetherClient implements ClientModInitializer {
 
 	private static boolean zoomToggled, sprintForced, sprintBefore;
 	private static float zoomNow = 1;
+	private static CameraType cameraBefore;
 	private static double zoomScroll = 1;
 	private static long lastFrame;
 
@@ -54,6 +60,11 @@ public class AetherClient implements ClientModInitializer {
 			throw new IllegalStateException("Cannot create the Aether config folder", e);
 		}
 		profiles.load(CURRENT, MODULES);
+		// The profile list only reads *.json names that are valid profiles, so this one has a dot in it.
+		Outfits.load(FabricLoader.getInstance().getConfigDir().resolve("aether/wardrobe.v1.json"));
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new CosmeticLayer(avatar));
+		});
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("aether", "main"));
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
@@ -82,6 +93,14 @@ public class AetherClient implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> save());
 	}
 
+	/** Plays an emote seen from the front, then puts the camera back. */
+	public static void emote(String name) {
+		Minecraft mc = Minecraft.getInstance();
+		if (cameraBefore == null) cameraBefore = mc.options.getCameraType();
+		mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+		Emotes.play(name);
+	}
+
 	public static Module module(String id) {
 		return MODULES.get(id);
 	}
@@ -104,6 +123,10 @@ public class AetherClient implements ClientModInitializer {
 
 	private static void tick(Minecraft mc) {
 		if (customTitle && mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new TitleMenuScreen());
+		if (cameraBefore != null && Emotes.current() == null) {
+			mc.options.setCameraType(cameraBefore);
+			cameraBefore = null;
+		}
 		while (menuKey.consumeClick()) {
 			if (mc.screen == null) mc.setScreen(new aether.client.gui.HubScreen());
 		}

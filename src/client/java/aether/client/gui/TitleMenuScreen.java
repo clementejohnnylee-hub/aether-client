@@ -34,8 +34,9 @@ public final class TitleMenuScreen extends AetherScreen {
 		wide(g, "single", "SINGLEPLAYER", cx - w / 2, mid, w, mouseX, mouseY, () -> minecraft.setScreen(new SelectWorldScreen(this)));
 		wide(g, "multi", "MULTIPLAYER", cx - w / 2, mid + 22, w, mouseX, mouseY, () -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
 
-		iconButton(g, "mods", Icons.Icon.GRID, cx - 20, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
-		iconButton(g, "options", Icons.Icon.GEAR, cx + 3, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+		iconButton(g, "wardrobe", Icons.Icon.SHIRT, cx - 32, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
+		iconButton(g, "mods", Icons.Icon.GRID, cx - 9, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
+		iconButton(g, "options", Icons.Icon.GEAR, cx + 14, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
 		iconButton(g, "quit", Icons.Icon.CLOSE, width - 25, 8, mouseX, mouseY, minecraft::stop);
 		Ui.text(g, "Aether Client 1.21.11", 6, height - 12, 0x90FFFFFF, false);
 	}

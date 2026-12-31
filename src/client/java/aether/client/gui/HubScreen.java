@@ -28,7 +28,7 @@ public final class HubScreen extends AetherScreen {
 		Ui.center(g, "A E T H E R   C L I E N T", cx, cy - 12, Ui.WHITE);
 		tile(g, "Edit HUD", Icons.Icon.MOVE, cx - 72, cy + 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new HudEditorScreen(this)));
 		tile(g, "Mods", null, cx - 44, cy + 4, 88, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
-		tile(g, "Keybinds", Icons.Icon.KEYS, cx + 48, cy + 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new KeybindsScreen(this)));
+		tile(g, "Wardrobe", Icons.Icon.SHIRT, cx + 48, cy + 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
 	}
 
 	private void tile(GuiGraphics g, String id, Icons.Icon icon, int x, int y, int w, int mouseX, int mouseY, Runnable action) {

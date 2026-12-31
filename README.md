@@ -2,10 +2,10 @@
 
 A Minecraft 1.21.11 Fabric client for Android, run through Mojo Launcher.
 
-## Features in 0.2
+## Features in 0.3
 Main menu, Mods Menu with search and categories, HUD editor (drag and resize), FPS, CPS,
 ping, coordinates, keystrokes, armor status, potion effects, compass, crosshair, toggle sprint, zoom,
-profiles with share codes, mod file on/off and keybinds.
+wardrobe with 3D preview (capes, wings, hats, auras, particles, pets, extras), emotes, profiles with share codes, mod file on/off and keybinds.
 
 ## Layout
 - `core/` game-independent logic, tested with `sh core/test.sh`

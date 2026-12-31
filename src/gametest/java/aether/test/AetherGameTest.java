@@ -15,6 +15,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CameraType;
+import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
+import aether.client.Emotes;
+import aether.client.cosmetics.Outfits;
+import aether.client.cosmetics.Wardrobe;
+import aether.client.gui.WardrobeScreen;
+import java.util.Locale;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -197,6 +204,7 @@ public class AetherGameTest implements FabricClientGameTest {
 
 			Path jar = FabricLoader.getInstance().getGameDir().resolve("mods/zz-sample.jar");
 			writeSampleMod(jar);
+			wardrobe(input);
 			context.setScreen(() -> new ModFilesScreen(null));
 			context.waitTicks(5);
 			click("file:sample");
@@ -207,6 +215,63 @@ public class AetherGameTest implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			context.waitTicks(5);
 		}
+	}
+
+	private void wardrobe(TestInput input) {
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
+			mc.gui.getChat().clearMessages(false);
+			mc.getToastManager().clear();
+		});
+		context.setScreen(HubScreen::new);
+		context.waitTicks(5);
+		click("Wardrobe");
+		check("the hub opens the wardrobe", mc -> mc.screen instanceof WardrobeScreen);
+		for (String[] pick : new String[][] {{"Wings", "wings_seraph"}, {"Hats", "hat_crown"}, {"Capes", "cape_galaxy"},
+				{"Auras", "aura_flame"}, {"Particles", "fx_hearts"}, {"Pets", "pet_saturn"}, {"Extras", "back_swords"}}) {
+			click("cat:" + pick[0]);
+			click("item:" + pick[1]);
+			click("equip");
+			check(pick[0] + " item can be equipped", mc -> Wardrobe.isEquipped(Wardrobe.byId(pick[1])));
+			context.takeScreenshot("wardrobe-" + pick[0].toLowerCase(Locale.ROOT));
+		}
+		click("colour");
+		check("colour changes", mc -> Wardrobe.tintIndex(Wardrobe.byId("back_swords")) == 1);
+		float before = context.computeOnClient(mc -> ((WardrobeScreen) mc.screen).spin());
+		click("turn");
+		check("Turn rotates the preview", mc -> ((WardrobeScreen) mc.screen).spin() != before);
+		context.runOnClient(mc -> Outfits.load(FabricLoader.getInstance().getConfigDir().resolve("aether/wardrobe.v1.json")));
+		check("outfit and colour survive a reload", mc -> Wardrobe.outfit().size() == 7 && Wardrobe.tintIndex(Wardrobe.byId("back_swords")) == 1);
+
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(20);
+		context.takeScreenshot("worn-back");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(10);
+		context.takeScreenshot("worn-front");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
+		context.setScreen(() -> new WardrobeScreen(null));
+		context.waitTicks(5);
+		click("cat:Emotes");
+		click("emote:cheer");
+		check("an emote can be picked", mc -> "cheer".equals(Emotes.current()));
+		context.takeScreenshot("wardrobe-emotes");
+		click("emote-world");
+		context.waitTicks(10);
+		check("Play in world shows it from the front", mc -> mc.screen == null && mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT);
+		context.takeScreenshot("emote-world");
+		context.runOnClient(mc -> Emotes.play("stop"));
+		context.waitTicks(3);
+		check("the camera returns afterwards", mc -> mc.options.getCameraType() == CameraType.FIRST_PERSON);
+
+		context.setScreen(() -> new WardrobeScreen(null));
+		context.waitTicks(5);
+		click("cat:Wings");
+		click("unequip-all");
+		check("Unequip all clears the outfit", mc -> Wardrobe.outfit().isEmpty());
 	}
 
 	private static void writeSampleMod(Path jar) {
