@@ -54,6 +54,7 @@ public final class ProfilesScreen extends AetherScreen {
 
 	@Override
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
+		zone("name", name.getX(), name.getY(), name.getWidth(), name.getHeight(), () -> setFocused(name));
 		button(g, "save", "Save", left + panelW - 62, top + 28, 56, ON, mouseX, mouseY, this::save);
 		int from = top + 50, to = top + panelH - 40;
 		maxScroll = Math.max(0, names.size() * ROW - (to - from));

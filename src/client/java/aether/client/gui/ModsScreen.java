@@ -35,10 +35,11 @@ public final class ModsScreen extends AetherScreen {
 
 	@Override
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
-		int tabW = (panelW - 12) / 5, tabY = top + 26;
-		Module.Category[] all = Module.Category.values();
-		for (int i = 0; i <= all.length; i++) {
-			Module.Category c = i == 0 ? null : all[i - 1];
+		// Only categories that have mods get a tab.
+		List<Module.Category> all = AetherClient.MODULES.all().stream().map(m -> m.category).distinct().sorted().toList();
+		int tabW = (panelW - 12) / (all.size() + 1), tabY = top + 26;
+		for (int i = 0; i <= all.size(); i++) {
+			Module.Category c = i == 0 ? null : all.get(i - 1);
 			String label = c == null ? "All" : c == Module.Category.HUD ? "HUD" : c == Module.Category.PVP ? "PvP"
 					: c.name().charAt(0) + c.name().substring(1).toLowerCase(Locale.ROOT);
 			button(g, "tab:" + label, label, left + 6 + i * tabW, tabY, tabW - 2, category == c ? ACCENT : CARD, mouseX, mouseY, () -> {

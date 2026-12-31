@@ -15,9 +15,19 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.function.Predicate;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /** Uses the client the way a player would and checks that each action has an effect. */
 public class AetherGameTest implements FabricClientGameTest {
@@ -33,6 +43,17 @@ public class AetherGameTest implements FabricClientGameTest {
 		click("mods");
 		check("title button opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
 		click("back");
+		click("single");
+		context.waitTicks(20);
+		check("Singleplayer opens the world list or world creation", mc -> !(mc.screen instanceof TitleMenuScreen));
+		context.setScreen(TitleMenuScreen::new);
+		context.waitTicks(5);
+		click("multi");
+		check("Multiplayer opens", mc -> !(mc.screen instanceof TitleMenuScreen));
+		context.setScreen(TitleMenuScreen::new);
+		context.waitTicks(5);
+		click("options");
+		check("Options opens", mc -> mc.screen instanceof OptionsScreen);
 		context.runOnClient(mc -> AetherClient.customTitle = false);
 		context.setScreen(TitleScreen::new);
 		context.waitTicks(5);
@@ -129,6 +150,30 @@ public class AetherGameTest implements FabricClientGameTest {
 			check("importing the code restores the layout", mc -> AetherClient.module("fps").hud.scale > 1.5);
 			context.takeScreenshot("profiles");
 
+			context.setScreen(() -> new ProfilesScreen(null));
+			context.waitTicks(5);
+			click("name");
+			input.typeChars("pvp");
+			click("save");
+			check("Save creates a profile", mc -> screen(mc).centre("load:pvp") != null);
+			context.runOnClient(mc -> AetherClient.module("fps").enabled = false);
+			click("load:pvp");
+			check("Load brings the profile back", mc -> on("fps"));
+			context.takeScreenshot("profiles-saved");
+			click("delete:pvp");
+			check("Delete removes it", mc -> screen(mc).centre("load:pvp") == null);
+
+			// The Aether button on the pause screen, for touch players.
+			context.setScreen(() -> new PauseScreen(true));
+			context.waitTicks(5);
+			int guiWidth = context.computeOnClient(mc -> mc.screen.width);
+			cursor(guiWidth - 34, 14);
+			input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.waitTicks(5);
+			check("pause screen button opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
+			click("page:HUD Editor");
+			check("the menu opens the HUD editor", mc -> mc.screen instanceof HudEditorScreen);
+
 			context.setScreen(() -> new KeybindsScreen(null));
 			context.waitTicks(5);
 			click("key:1");
@@ -139,11 +184,29 @@ public class AetherGameTest implements FabricClientGameTest {
 			click("defaults");
 			check("keys reset", mc -> AetherClient.zoomKey.isDefault());
 
+			Path jar = FabricLoader.getInstance().getGameDir().resolve("mods/zz-sample.jar");
+			writeSampleMod(jar);
 			context.setScreen(() -> new ModFilesScreen(null));
 			context.waitTicks(5);
+			click("file:sample");
+			check("a mod file can be switched off", mc -> Files.exists(jar.resolveSibling("zz-sample.jar.disabled")));
+			click("file:sample");
+			check("and back on", mc -> Files.exists(jar));
 			context.takeScreenshot("mod-files");
 			context.setScreen(() -> null);
 			context.waitTicks(5);
+		}
+	}
+
+	private static void writeSampleMod(Path jar) {
+		try {
+			Files.createDirectories(jar.getParent());
+			try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(jar))) {
+				zip.putNextEntry(new ZipEntry("fabric.mod.json"));
+				zip.write("{\"id\":\"sample\",\"name\":\"Sample Mod\",\"version\":\"1.0\"}".getBytes(StandardCharsets.UTF_8));
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 
