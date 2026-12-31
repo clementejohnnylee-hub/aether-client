@@ -156,7 +156,6 @@ public class AetherGameTest implements FabricClientGameTest {
 
 			context.setScreen(() -> new ProfilesScreen(null));
 			context.waitTicks(5);
-			click("name");
 			input.typeChars("pvp");
 			click("save");
 			check("Save creates a profile", mc -> screen(mc).centre("load:pvp") != null);
