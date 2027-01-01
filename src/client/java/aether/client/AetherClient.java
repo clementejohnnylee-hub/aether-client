@@ -42,6 +42,7 @@ public class AetherClient implements ClientModInitializer {
 	private static final Logger LOG = LoggerFactory.getLogger("aether");
 
 	public static ProfileStore profiles;
+	public static aether.core.Accounts accounts;
 	public static KeyMapping menuKey, zoomKey, emoteKey;
 	/** Turned off by the automated test, which needs the vanilla title screen. */
 	public static boolean customTitle = true;
@@ -62,6 +63,7 @@ public class AetherClient implements ClientModInitializer {
 		profiles.load(CURRENT, MODULES);
 		// The profile list only reads *.json names that are valid profiles, so this one has a dot in it.
 		Outfits.load(FabricLoader.getInstance().getConfigDir().resolve("aether/wardrobe.v1.json"));
+		accounts = new aether.core.Accounts(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("aether/accounts.v1.txt"));
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new CosmeticLayer(avatar));
 		});

@@ -88,6 +88,36 @@ public final class Wardrobe {
 		add("aura_flame", "Inferno Aura", "Flames circling your feet.", AURA, EPIC, 0xFFFF6A1F, ROOT, Shapes::flameAura);
 		add("aura_runes", "Rune Circle", "An ancient seal under you.", AURA, LEGENDARY, 0xFF7FB8FF, ROOT, Shapes::runeCircle);
 		add("aura_storm", "Storm Orbs", "Orbs trailing lightning.", AURA, EPIC, 0xFF8CD8FF, ROOT, Shapes::lightning);
+		add("wings_phoenix", "Phoenix", "Burning feathers with a golden core.", WINGS, LEGENDARY, 0xFFFF5A1F, BODY, Extra::phoenix);
+		add("wings_frost", "Frost Blades", "Sharp fans of glowing ice.", WINGS, EPIC, 0xFF7FD8FF, BODY, Extra::frost);
+		add("wings_fairy", "Pixie Glow", "Tiny bright wings that flutter fast.", WINGS, RARE, 0xFFFF9BE0, BODY, Extra::fairy);
+		add("wings_void", "Void Reaver", "Black membranes veined with light.", WINGS, LEGENDARY, 0xFFB44CFF, BODY, Extra::voidWings);
+		add("hat_horns", "Devil Horns", "Curved horns with pale tips.", HAT, RARE, 0xFFC4202C, HEAD, Extra::horns);
+		add("hat_antlers", "Antlers", "Branching forest antlers.", HAT, EPIC, 0xFFA5794A, HEAD, Extra::antlers);
+		add("hat_flowers", "Flower Crown", "A ring of small blossoms.", HAT, RARE, 0xFFFF8FB8, HEAD, Extra::flowers);
+		add("hat_pirate", "Captain Hat", "Gold trim and a tiny skull.", HAT, EPIC, 0xFF24202C, HEAD, Extra::pirate);
+		add("hat_viking", "Viking Helm", "Iron cap with two big horns.", HAT, EPIC, 0xFF8C93A6, HEAD, Extra::viking);
+		add("hat_propeller", "Propeller Cap", "It really spins.", HAT, COMMON, 0xFF3FBF6A, HEAD, Extra::propeller);
+		add("face_ninja", "Ninja Wrap", "Mask and forehead plate.", FACE, RARE, 0xFF22202C, HEAD, Extra::ninja);
+		add("halo_fire", "Blaze Halo", "A burning ring overhead.", HALO, LEGENDARY, 0xFFFF7A1F, HEAD, Extra::fireHalo);
+		add("back_katana", "Katana", "Sheathed across your back.", BACK, EPIC, 0xFFC4202C, BODY, Extra::katana);
+		add("back_tail", "Dragon Tail", "A spined tail that sways.", BACK, LEGENDARY, 0xFF3F8F5A, BODY, Extra::tail);
+		add("back_guitar", "Guitar", "Carry your own soundtrack.", BACK, RARE, 0xFFC96A2B, BODY, Extra::guitar);
+		add("fx_notes", "Music Notes", "Colourful notes rising around you.", PARTICLES, RARE, 0xFFFF5C8A, ROOT, Extra::notes);
+		add("fx_petals", "Sakura Petals", "Soft pink petals falling.", PARTICLES, EPIC, 0xFFFFA8C8, ROOT, Extra::petals);
+		add("fx_bubbles", "Bubbles", "Floating soap bubbles.", PARTICLES, COMMON, 0xFF9FE6FF, ROOT, Extra::bubbles);
+		add("fx_bolts", "Static", "Little lightning bolts.", PARTICLES, EPIC, 0xFFFFE23F, ROOT, Extra::bolts);
+		add("pet_axolotl", "Axolotl", "Pink gills and a wiggly tail.", PET, EPIC, 0xFFFF9DBB, ROOT, Extra::axolotl);
+		add("pet_penguin", "Waddles", "A penguin that learned to float.", PET, RARE, 0xFF2A2D3E, ROOT, Extra::penguin);
+		add("pet_cat", "Mochi", "A cat with a curly tail.", PET, RARE, 0xFFE89A4F, ROOT, Extra::cat);
+		add("pet_ufo", "Tiny UFO", "Visitors with blinking lights.", PET, LEGENDARY, 0xFF5FF2A0, ROOT, Extra::ufo);
+		add("aura_frost", "Frost Spikes", "Ice crystals around your feet.", AURA, EPIC, 0xFF8FDCFF, ROOT, Extra::frostRing);
+		add("aura_stars", "Star Orbit", "Stars circling your body.", AURA, LEGENDARY, 0xFFFFD166, ROOT, Extra::starOrbit);
+		cape("cape_sakura", "Sakura", "Blossoms on a dusk sky.", RARE, 0xFFFF8FB8, false);
+		cape("cape_synth", "Synthwave", "A neon grid rushing forward.", LEGENDARY, 0xFFFF3FB4, true);
+		cape("cape_ocean", "Tidal", "Rolling waves with white foam.", EPIC, 0xFF1F7FD6, true);
+		cape("cape_storm", "Thunder", "Lightning splits a dark sky.", EPIC, 0xFF9FD8FF, true);
+		cape("cape_checker", "Racer", "A chequered flag.", COMMON, 0xFFF2F0F7, false);
 	}
 
 	private static void add(String id, String name, String description, Cosmetic.Slot slot, Cosmetic.Rarity rarity, int color,

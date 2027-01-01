@@ -122,6 +122,45 @@ public final class CapeArt {
 			case "cape_spain" -> {
 				return lx < 2.5 || lx >= 7.5 ? c : 0xFFF5C518;
 			}
+			case "cape_sakura" -> {
+				double[][] blooms = {{3, 4}, {7.5, 8}, {2.5, 12}};
+				for (double[] b : blooms) {
+					double bx = lx - b[0], by = ly - b[1], r = Math.hypot(bx, by);
+					if (r < 0.5) return 0xFFFFE27A;
+					if (r < 1.6 + 0.45 * Math.cos(Math.atan2(by, bx) * 5)) return c;
+				}
+				if (speck(x, y, 19)) return Ui.mix(c, 0xFFFFFFFF, 0.5f);
+				return Ui.mix(0xFF1D1330, 0xFF5A2A55, (float) (ly / 16));
+			}
+			case "cape_synth" -> {
+				if (ly < 8) {
+					if (Math.hypot(dx, ly - 7) < 3.4 && (ly < 5 || Math.floorMod((int) (ly * 2), 2) == 0)) return Ui.mix(0xFFFFE27A, c, (float) (ly / 8));
+					return Ui.mix(0xFF120A2E, 0xFF4A1A5E, (float) (ly / 8));
+				}
+				double depth = ly - 8;
+				boolean across = (Math.sqrt(depth) * 3 - phase * 2 + 20) % 1 < 0.2;
+				boolean along = Math.abs((dx / (1 + depth * 0.35) + 20) % 1 - 0.5) > 0.4;
+				return across || along ? c : 0xFF0D0820;
+			}
+			case "cape_ocean" -> {
+				int out = Ui.mix(0xFF9FD6F5, 0xFF3A8FD0, (float) (ly / 7));
+				for (int i = 0; i < 4; i++) {
+					double wave = 5 + i * 3 + Math.sin(lx * 0.9 + turn + i * 1.8) * 0.8;
+					if (ly > wave) out = ly < wave + 0.5 ? 0xFFFFFFFF : Mesh.shade(c, 1.1 - i * 0.2);
+				}
+				return out;
+			}
+			case "cape_storm" -> {
+				int jump = (int) Math.floor(phase * 8);
+				double bolt = 5 + Math.sin(ly * 1.9 + jump * 2.3) * 1.3 + Math.sin(ly * 4.1) * 0.5;
+				boolean strike = jump % 4 < 2;
+				if (strike && Math.abs(lx - bolt) < 0.55) return 0xFFFFFFFF;
+				float glow = strike ? (float) Math.max(0, 1 - Math.abs(lx - bolt) / 3) : 0;
+				return Ui.mix(Ui.mix(0xFF0A0E1C, 0xFF232B45, (float) (ly / 16)), c, glow * 0.7f);
+			}
+			case "cape_checker" -> {
+				return Math.floorMod((int) Math.floor(lx / 2) + (int) Math.floor(ly / 2), 2) == 0 ? c : 0xFF111116;
+			}
 			default -> {
 				// Digital rain.
 				int column = (int) Math.floor(lx + 40);

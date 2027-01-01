@@ -31,7 +31,9 @@ public final class TitleMenuScreen extends AetherScreen {
 		Ui.logo(g, cx, mid - 24 - logo / 2f, logo, Ui.WHITE);
 		Ui.center(g, "AETHER CLIENT", cx, mid - 22, Ui.WHITE);
 		String account = minecraft.getUser().getName();
-		Ui.round(g, 6, 6, Ui.width(account) + 26, 17, 3, 0x30FFFFFF);
+		int chip = Ui.width(account) + 26;
+		Ui.round(g, 6, 6, chip, 17, 3, over(mouseX, mouseY, 6, 6, chip, 17) ? 0x66FFFFFF : 0x30FFFFFF);
+		zone("account", 6, 6, chip, 17, () -> minecraft.setScreen(new AccountsScreen(this)));
 		Icons.draw(g, Icons.Icon.PERSON, 15, 14, 9, Ui.WHITE);
 		Ui.text(g, account, 24, 10, Ui.WHITE, false);
 

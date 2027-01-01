@@ -8,7 +8,7 @@ final class Shapes {
 	// ---- wings ----
 
 	/** One feather hanging from a point, pointing along angle (radians, 0 = straight out). */
-	private static void feather(Mesh m, double x, double y, double z, double angle, double length, double width, int color) {
+	static void feather(Mesh m, double x, double y, double z, double angle, double length, double width, int color) {
 		m.push().move(x, y, z).turnZ(angle);
 		double w = width / 2;
 		m.fan(0, color, 0, w * 0.6, length * 0.55, w, length * 0.86, w * 0.7, length, 0, length * 0.86, -w * 0.6, length * 0.45, -w, 0, -w * 0.6);
@@ -16,7 +16,7 @@ final class Shapes {
 		m.pop();
 	}
 
-	private static void shoulder(Mesh m, int side, double t, double speed, double reach) {
+	static void shoulder(Mesh m, int side, double t, double speed, double reach) {
 		m.mirror(side).move(1.2, -3, 2.4).turnY(-0.42 - Math.sin(t * speed) * reach);
 	}
 
@@ -45,7 +45,7 @@ final class Shapes {
 		}
 	}
 
-	private static void membrane(Mesh m, double[] elbow, double[][] tips, int skin) {
+	static void membrane(Mesh m, double[] elbow, double[][] tips, int skin) {
 		for (int i = 0; i + 1 < tips.length; i++) {
 			double[] a = tips[i], b = tips[i + 1];
 			// A dip between two fingers gives the scalloped edge.
@@ -333,7 +333,7 @@ final class Shapes {
 		m.glow(false);
 	}
 
-	private static void star(Mesh m, double r, int color) {
+	static void star(Mesh m, double r, int color) {
 		for (int i = 0; i < 5; i++) {
 			double a = Math.PI / 2 + i * Math.PI * 2 / 5, l = a - Math.PI / 5, n = a + Math.PI / 5;
 			m.quad(v(0, 0, 0), v(Math.cos(l) * r * 0.45, Math.sin(l) * r * 0.45, 0), v(Math.cos(a) * r, Math.sin(a) * r, 0),
@@ -450,7 +450,7 @@ final class Shapes {
 
 	// ---- particles: shapes that drift around the player ----
 
-	private static void drift(Mesh m, double t, int count, java.util.function.IntConsumer shape) {
+	static void drift(Mesh m, double t, int count, java.util.function.IntConsumer shape) {
 		m.glow(true);
 		for (int i = 0; i < count; i++) {
 			double life = (t * 0.35 + i * 0.618) % 1;
@@ -503,11 +503,11 @@ final class Shapes {
 
 	// ---- pets, floating beside the right shoulder or sitting on it ----
 
-	private static void float_(Mesh m, double t) {
+	static void float_(Mesh m, double t) {
 		m.move(11.5, 3 + Math.sin(t * 2.2) * 1.2, 1.5).turnY(Math.sin(t * 0.8) * 0.3);
 	}
 
-	private static void eyes(Mesh m, double spread, double y, double z, double s) {
+	static void eyes(Mesh m, double spread, double y, double z, double s) {
 		for (int side = -1; side <= 1; side += 2) {
 			m.box(side * spread - s / 2, y, z, s, s * 1.3, 0.25, 0xFF14101C);
 			m.glow(true).box(side * spread - s / 2, y + s * 0.75, z - 0.06, s * 0.4, s * 0.4, 0.1, 0xFFFFFFFF).glow(false);

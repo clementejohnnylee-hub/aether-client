@@ -1,7 +1,10 @@
 package aether.test;
 
 import aether.client.AetherClient;
+import aether.client.gui.AccountsScreen;
 import aether.client.gui.AetherScreen;
+import aether.client.cosmetics.Mesh;
+import aether.client.cosmetics.Thumbnails;
 import aether.client.gui.EmoteWheelScreen;
 import aether.client.gui.HudEditorScreen;
 import aether.client.gui.KeybindsScreen;
@@ -61,6 +64,18 @@ public class AetherGameTest implements FabricClientGameTest {
 		check("Multiplayer opens", mc -> !(mc.screen instanceof TitleMenuScreen));
 		context.setScreen(TitleMenuScreen::new);
 		context.waitTicks(5);
+		click("account");
+		check("the name chip opens Accounts", mc -> mc.screen instanceof AccountsScreen);
+		context.getInput().typeChars("Alex_PH");
+		click("add");
+		click("use:Alex_PH");
+		check("an offline name can be picked", mc -> mc.getUser().getName().equals("Alex_PH"));
+		context.takeScreenshot("accounts");
+		click("use-launcher");
+		check("the launcher account can be restored", mc -> !mc.getUser().getName().equals("Alex_PH"));
+		click("use:Alex_PH");
+		context.setScreen(TitleMenuScreen::new);
+		context.waitTicks(5);
 		click("language");
 		check("Language opens", mc -> mc.screen instanceof LanguageSelectScreen);
 		context.setScreen(TitleMenuScreen::new);
@@ -76,6 +91,7 @@ public class AetherGameTest implements FabricClientGameTest {
 			var input = context.getInput();
 			context.waitTicks(10);
 			context.takeScreenshot("hud-defaults");
+			check("the world uses the chosen name", mc -> mc.player.getGameProfile().name().equals("Alex_PH"));
 
 			input.pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
 			context.waitTicks(10);
@@ -241,6 +257,17 @@ public class AetherGameTest implements FabricClientGameTest {
 			check(pick[0] + " item can be equipped", mc -> Wardrobe.isEquipped(Wardrobe.byId(pick[1])));
 			context.takeScreenshot("wardrobe-" + pick[0].toLowerCase(Locale.ROOT));
 		}
+		// Build and draw every item once, so a broken model or picture fails here.
+		context.runOnClient(mc -> Wardrobe.ALL.forEach(item -> {
+			item.build(new Mesh(), 1.7, item.color);
+			Thumbnails.of(item, 48);
+		}));
+		for (String[] look : new String[][] {{"Wings", "wings_phoenix"}, {"Hats", "hat_pirate"}, {"Capes", "cape_synth"}, {"Pets", "pet_axolotl"}}) {
+			click("cat:" + look[0]);
+			context.takeScreenshot("new-" + look[0].toLowerCase(Locale.ROOT));
+		}
+		click("cat:Extras");
+		click("item:back_swords");
 		click("colour");
 		check("colour changes", mc -> Wardrobe.tintIndex(Wardrobe.byId("back_swords")) == 1);
 		float before = context.computeOnClient(mc -> ((WardrobeScreen) mc.screen).spin());
