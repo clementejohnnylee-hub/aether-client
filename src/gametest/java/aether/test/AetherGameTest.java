@@ -22,6 +22,7 @@ import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import aether.client.Emotes;
 import aether.client.Tweaks;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import aether.client.gui.WaypointsScreen;
 import aether.client.cosmetics.Outfits;
 import aether.client.cosmetics.Wardrobe;
@@ -357,6 +358,19 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -100));
 		context.waitTicks(3);
 		context.takeScreenshot("mods-bottom");
+		// Only the two line overlays, in daylight, so they can be seen.
+		context.runOnClient(mc -> {
+			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
+			AetherClient.module("time").enabled = AetherClient.module("weather").enabled = true;
+			AetherClient.module("time").setting("time").set("noon");
+			AetherClient.module("weather").setting("weather").set("clear");
+			AetherClient.module("hitbox").enabled = AetherClient.module("chunks").enabled = true;
+		});
+		context.setScreen(() -> null);
+		context.waitTicks(40);
+		check("hitboxes and chunk borders are switched on in the game", mc -> mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)
+				&& mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS));
+		context.takeScreenshot("lines");
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());
