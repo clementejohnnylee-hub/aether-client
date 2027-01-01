@@ -399,10 +399,19 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check("the screenshot manager lists pictures", mc -> ((ScreenshotsScreen) mc.screen).count() > 0);
 		context.takeScreenshot("screenshot-manager");
+		context.setScreen(() -> new ScreenshotsScreen(null));
+		context.waitTicks(5);
 		int shots = context.computeOnClient(mc -> ((ScreenshotsScreen) mc.screen).count());
 		click("delete-shot");
 		check("a screenshot can be deleted", mc -> ((ScreenshotsScreen) mc.screen).count() == shots - 1);
 		context.setScreen(() -> null);
+		context.runOnClient(mc -> {
+			AetherClient.module("outline").setting("color").set((double) 0xFFFFD24AL);
+			AetherClient.module("outline").setting("width").set(5.0);
+			mc.player.setXRot(55);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("block-outline");
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());
