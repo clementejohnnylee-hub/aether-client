@@ -9,9 +9,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-/** A round menu of emotes: tap a slice to play it, tap the middle to close. */
+/** A round menu of emotes: tap a slice to play it, tap the middle to stop. */
 public final class EmoteWheelScreen extends AetherScreen {
-	private static final String[] SLICES = {"wave", "dance", "cheer", "stop"};
+	private static final String[] SLICES = Emotes.NAMES;
 	private static final int OUTER = 84, INNER = 28;
 
 	public EmoteWheelScreen() {
@@ -47,7 +47,7 @@ public final class EmoteWheelScreen extends AetherScreen {
 				double turn = (Math.atan2(dx, -dy) / (Math.PI * 2) + 1 + 0.5 / SLICES.length) % 1;
 				double part = turn * SLICES.length;
 				// A thin gap between slices.
-				return (int) part == index && part - index > 0.015 && part - index < 0.985 ? 0xFFFFFFFF : 0;
+				return (int) part == index && part - index > 0.02 && part - index < 0.98 ? 0xFFFFFFFF : 0;
 			});
 			g.blit(RenderPipelines.GUI_TEXTURED, id, cx - OUTER, cy - OUTER, 0f, 0f, OUTER * 2, OUTER * 2, px, px, px, px,
 					i == hovered ? 0xE05A5C66 : 0xD0161618);
@@ -66,11 +66,8 @@ public final class EmoteWheelScreen extends AetherScreen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		int i = slice(event.x(), event.y());
-		if (i >= 0 && !SLICES[i].equals("stop")) {
-			AetherClient.emote(SLICES[i]);
-		} else if (i >= 0) {
-			Emotes.play("stop");
-		}
+		if (i >= 0) AetherClient.emote(SLICES[i]);
+		else Emotes.play("stop");
 		onClose();
 		return true;
 	}

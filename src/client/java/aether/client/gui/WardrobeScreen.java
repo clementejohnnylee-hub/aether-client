@@ -28,7 +28,7 @@ import java.util.Map;
 
 /** The cosmetics locker: browse, try on, recolour and equip, with a live 3D preview. */
 public final class WardrobeScreen extends AetherScreen {
-	private static final String[] TABS = {"Wings", "Hats", "Capes", "Auras", "Particles", "Pets", "Extras", "Emotes"};
+	private static final String[] TABS = {"Cloaks", "Wings", "Hats", "Bandanas", "Masks", "Bodywear", "Pets", "Auras", "Emotes"};
 	private static final int SIDE = 66, PREVIEW_W = 104, CARD_W = 69, CARD_H = 62;
 	private static int tab;
 	private Cosmetic selected;
@@ -73,13 +73,14 @@ public final class WardrobeScreen extends AetherScreen {
 
 	private List<Cosmetic> items() {
 		return Wardrobe.ALL.stream().filter(c -> switch (TABS[tab]) {
+			case "Cloaks" -> c.slot == Cosmetic.Slot.CAPE;
 			case "Wings" -> c.slot == Cosmetic.Slot.WINGS;
-			case "Hats" -> c.slot == Cosmetic.Slot.HAT;
-			case "Capes" -> c.slot == Cosmetic.Slot.CAPE;
-			case "Auras" -> c.slot == Cosmetic.Slot.AURA;
-			case "Particles" -> c.slot == Cosmetic.Slot.PARTICLES;
+			case "Hats" -> c.slot == Cosmetic.Slot.HAT || c.slot == Cosmetic.Slot.HALO;
+			case "Bandanas" -> c.slot == Cosmetic.Slot.BANDANA;
+			case "Masks" -> c.slot == Cosmetic.Slot.FACE;
+			case "Bodywear" -> c.slot == Cosmetic.Slot.BACK;
 			case "Pets" -> c.slot == Cosmetic.Slot.PET;
-			case "Extras" -> c.slot == Cosmetic.Slot.BACK || c.slot == Cosmetic.Slot.FACE || c.slot == Cosmetic.Slot.HALO;
+			case "Auras" -> c.slot == Cosmetic.Slot.AURA || c.slot == Cosmetic.Slot.PARTICLES;
 			default -> false;
 		}).toList();
 	}

@@ -249,39 +249,29 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		click("Wardrobe");
 		check("the layout screen opens cosmetics", mc -> mc.screen instanceof WardrobeScreen);
-		for (String[] pick : new String[][] {{"Wings", "wings_seraph"}, {"Hats", "hat_crown"}, {"Capes", "cape_galaxy"},
-				{"Auras", "aura_flame"}, {"Particles", "fx_hearts"}, {"Pets", "pet_dragon"}, {"Extras", "back_swords"}}) {
+		for (String[] pick : new String[][] {{"Cloaks", "cape_synth"}, {"Wings", "wings_onyx"}, {"Hats", "hat_pirate"}, {"Bandanas", "band_champion"},
+				{"Masks", "face_respirator"}, {"Auras", "aura_shards"}, {"Pets", "pet_axolotl"}, {"Bodywear", "back_katana"}}) {
 			click("cat:" + pick[0]);
 			click("item:" + pick[1]);
 			click("equip");
 			check(pick[0] + " item can be equipped", mc -> Wardrobe.isEquipped(Wardrobe.byId(pick[1])));
 			context.takeScreenshot("wardrobe-" + pick[0].toLowerCase(Locale.ROOT));
+			context.runOnClient(mc -> mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -100));
+			context.waitTicks(5);
+			context.takeScreenshot("bottom-" + pick[0].toLowerCase(Locale.ROOT));
 		}
 		// Build and draw every item once, so a broken model or picture fails here.
 		context.runOnClient(mc -> Wardrobe.ALL.forEach(item -> {
 			item.build(new Mesh(), 1.7, item.color);
 			Thumbnails.of(item, 48);
 		}));
-		for (String[] look : new String[][] {{"Wings", "wings_phoenix"}, {"Hats", "hat_pirate"}, {"Capes", "cape_synth"}, {"Pets", "pet_axolotl"}}) {
-			click("cat:" + look[0]);
-			context.takeScreenshot("new-" + look[0].toLowerCase(Locale.ROOT));
-		}
-		// The newest items sit at the bottom of each list.
-		for (String category : new String[] {"Wings", "Hats", "Capes", "Auras", "Particles", "Pets", "Extras"}) {
-			click("cat:" + category);
-			context.runOnClient(mc -> mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -100));
-			context.waitTicks(5);
-			context.takeScreenshot("bottom-" + category.toLowerCase(Locale.ROOT));
-		}
-		click("cat:Extras");
-		click("item:back_swords");
 		click("colour");
-		check("colour changes", mc -> Wardrobe.tintIndex(Wardrobe.byId("back_swords")) == 1);
+		check("colour changes", mc -> Wardrobe.tintIndex(Wardrobe.byId("back_katana")) == 1);
 		float before = context.computeOnClient(mc -> ((WardrobeScreen) mc.screen).spin());
 		click("turn");
 		check("Turn rotates the preview", mc -> ((WardrobeScreen) mc.screen).spin() != before);
 		context.runOnClient(mc -> Outfits.load(FabricLoader.getInstance().getConfigDir().resolve("aether/wardrobe.v1.json")));
-		check("outfit and colour survive a reload", mc -> Wardrobe.outfit().size() == 7 && Wardrobe.tintIndex(Wardrobe.byId("back_swords")) == 1);
+		check("outfit and colour survive a reload", mc -> Wardrobe.outfit().size() == 8 && Wardrobe.tintIndex(Wardrobe.byId("back_katana")) == 1);
 
 		context.setScreen(() -> null);
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -295,8 +285,8 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.setScreen(() -> new WardrobeScreen(null));
 		context.waitTicks(5);
 		click("cat:Emotes");
-		click("emote:cheer");
-		check("an emote can be picked", mc -> "cheer".equals(Emotes.current()));
+		click("emote:clap");
+		check("an emote can be picked", mc -> "clap".equals(Emotes.current()));
 		context.takeScreenshot("wardrobe-emotes");
 		click("emote-world");
 		context.waitTicks(10);
@@ -310,8 +300,8 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check("B opens the emote wheel", mc -> mc.screen instanceof EmoteWheelScreen);
 		context.takeScreenshot("emote-wheel");
-		click("wheel:dance");
-		check("tapping a slice plays it", mc -> mc.screen == null && "dance".equals(Emotes.current()));
+		click("wheel:dab");
+		check("tapping a slice plays it", mc -> mc.screen == null && "dab".equals(Emotes.current()));
 		context.runOnClient(mc -> Emotes.play("stop"));
 		context.waitTicks(3);
 

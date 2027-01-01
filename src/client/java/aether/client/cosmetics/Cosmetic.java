@@ -2,7 +2,7 @@ package aether.client.cosmetics;
 
 /** One item that can be worn. */
 public final class Cosmetic {
-	public enum Slot { WINGS, HAT, CAPE, PARTICLES, PET, BACK, FACE, HALO, AURA }
+	public enum Slot { WINGS, HAT, BANDANA, CAPE, PARTICLES, PET, BACK, FACE, HALO, AURA }
 
 	/** Which body part the model follows. */
 	public enum Anchor { HEAD, BODY, ROOT }

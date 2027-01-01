@@ -2,10 +2,10 @@
 
 A Minecraft 1.21.11 Fabric client for Android, run through Mojo Launcher.
 
-## Features in 0.5
+## Features in 0.6
 Main menu, Mods Menu with search and categories, HUD editor (drag and resize), FPS, CPS,
 ping, coordinates, keystrokes, armor status, potion effects, compass, crosshair, toggle sprint, zoom,
-wardrobe with 3D preview (capes, wings, hats, auras, particles, pets, extras), emotes, profiles with share codes, mod file on/off and keybinds.
+wardrobe with 3D preview (cloaks, wings, hats, bandanas, masks, bodywear, pets, auras), emote wheel, offline account switching, profiles with share codes, mod file on/off and keybinds.
 
 ## Layout
 - `core/` game-independent logic, tested with `sh core/test.sh`
@@ -16,4 +16,4 @@ wardrobe with 3D preview (capes, wings, hats, auras, particles, pets, extras), e
 Put the jar and Fabric API in the `mods` folder of a Fabric 1.21.11 profile. Open the menu
 with the Aether button on the pause screen, or bind a Mojo control to Right Shift.
 
-Smooth drawing, icons and the menu layout are adapted from Saturn Client. Font: Poppins (SIL OFL).
+Smooth drawing, icons and the cosmetic renderer are adapted from Saturn Client; the cosmetic designs and emotes are Aether's own. Font: Poppins (SIL OFL).
