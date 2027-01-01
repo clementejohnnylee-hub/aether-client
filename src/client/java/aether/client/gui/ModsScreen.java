@@ -151,6 +151,10 @@ public final class ModsScreen extends AetherScreen {
 			case "weather" -> Icons.Icon.CLOUD;
 			case "fov" -> Icons.Icon.CAMERA;
 			case "chattime" -> Icons.Icon.CHAT;
+			case "screenshots" -> Icons.Icon.CAMERA;
+			case "autotext" -> Icons.Icon.CHAT;
+			case "hitcolor", "crits" -> Icons.Icon.SWORD;
+			case "noparticles", "motionblur" -> Icons.Icon.SPARK;
 			default -> Icons.Icon.GRID;
 		};
 	}

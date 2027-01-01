@@ -43,7 +43,7 @@ public class AetherClient implements ClientModInitializer {
 
 	public static ProfileStore profiles;
 	public static aether.core.Accounts accounts;
-	public static KeyMapping menuKey, zoomKey, emoteKey, lookKey, snapKey, watchKey, waypointKey;
+	public static KeyMapping menuKey, zoomKey, emoteKey, lookKey, snapKey, watchKey, waypointKey, textKey;
 	public static aether.core.Waypoints waypoints;
 	/** Turned off by the automated test, which needs the vanilla title screen. */
 	public static boolean customTitle = true;
@@ -79,6 +79,7 @@ public class AetherClient implements ClientModInitializer {
 		snapKey = key(category, "snaplook", GLFW.GLFW_KEY_G);
 		watchKey = key(category, "stopwatch", GLFW.GLFW_KEY_J);
 		waypointKey = key(category, "waypoint", GLFW.GLFW_KEY_N);
+		textKey = key(category, "autotext", GLFW.GLFW_KEY_H);
 		waypoints = new aether.core.Waypoints(FabricLoader.getInstance().getConfigDir().resolve("aether/waypoints.v1.txt"));
 		Tweaks.init();
 		hideable(VanillaHudElements.SCOREBOARD, "scoreboard");

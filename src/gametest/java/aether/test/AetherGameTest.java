@@ -22,6 +22,9 @@ import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import aether.client.Emotes;
 import aether.client.Tweaks;
+import aether.client.Visuals;
+import aether.client.gui.ScreenshotsScreen;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import aether.client.gui.WaypointsScreen;
 import aether.client.cosmetics.Outfits;
@@ -371,6 +374,35 @@ public class AetherGameTest implements FabricClientGameTest {
 		check("hitboxes and chunk borders are switched on in the game", mc -> mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)
 				&& mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS));
 		context.takeScreenshot("lines");
+		// ---- the second batch ----
+		context.runOnClient(mc -> {
+			for (String id : new String[] {"outline", "hitcolor", "tnt", "itemphysics", "crits", "motionblur", "screenshots", "autotext", "nofire"}) {
+				AetherClient.module(id).enabled = true;
+			}
+			AetherClient.module("hitbox").enabled = AetherClient.module("chunks").enabled = false;
+		});
+		world.getServer().runCommand("execute at @p run summon minecraft:tnt ^2 ^ ^4 {fuse:200}");
+		world.getServer().runCommand("execute at @p run summon minecraft:item ^-1 ^ ^2 {Item:{id:\"minecraft:diamond_sword\"},PickupDelay:32767}");
+		context.runOnClient(mc -> mc.player.setXRot(25));
+		context.waitTicks(20);
+		check("Hit Color repaints the hurt tint", mc -> (Visuals.hitPixel(mc) & 0xFFFFFF) == 0x40C8FF);
+		check("the motion blur shader loads", mc -> Visuals.blurChain() != null);
+		context.takeScreenshot("second-batch");
+		input.pressKey(options -> options.keyAttack);
+		input.pressKey(GLFW.GLFW_KEY_H);
+		context.waitTicks(4);
+		context.takeScreenshot("hit");
+		context.runOnClient(mc -> AetherClient.module("noparticles").enabled = true);
+		context.runOnClient(mc -> Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), message -> { }));
+		context.waitTicks(30);
+		context.setScreen(() -> new ScreenshotsScreen(null));
+		context.waitTicks(5);
+		check("the screenshot manager lists pictures", mc -> ((ScreenshotsScreen) mc.screen).count() > 0);
+		context.takeScreenshot("screenshot-manager");
+		int shots = context.computeOnClient(mc -> ((ScreenshotsScreen) mc.screen).count());
+		click("delete-shot");
+		check("a screenshot can be deleted", mc -> ((ScreenshotsScreen) mc.screen).count() == shots - 1);
+		context.setScreen(() -> null);
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());

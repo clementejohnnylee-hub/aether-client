@@ -10,6 +10,7 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -40,6 +41,12 @@ public final class Tweaks {
 				long now = System.currentTimeMillis();
 				combo = now - lastHit > 3000 ? 1 : combo + 1;
 				lastHit = now;
+				if (AetherClient.module("crits").enabled) {
+					for (int i = 0; i < (int) Math.round(AetherClient.module("crits").setting("amount").number()); i++) {
+						mc.particleEngine.createTrackingEmitter(entity, ParticleTypes.CRIT);
+						if (AetherClient.module("crits").setting("sharp").on()) mc.particleEngine.createTrackingEmitter(entity, ParticleTypes.ENCHANTED_HIT);
+					}
+				}
 				if (mc.hitResult instanceof EntityHitResult e) reach = player.getEyePosition().distanceTo(e.getLocation());
 			}
 			return InteractionResult.PASS;
@@ -86,6 +93,10 @@ public final class Tweaks {
 		debug(mc, DebugScreenEntries.ENTITY_HITBOXES, "hitbox");
 		debug(mc, DebugScreenEntries.CHUNK_BORDERS, "chunks");
 
+		Visuals.tick(mc);
+		while (AetherClient.textKey.consumeClick()) {
+			if (on("autotext") && mc.player != null) mc.player.connection.sendChat(AetherClient.module("autotext").setting("message").choice());
+		}
 		while (AetherClient.watchKey.consumeClick()) toggleStopwatch();
 		while (AetherClient.waypointKey.consumeClick()) addWaypoint(mc);
 		views(mc);

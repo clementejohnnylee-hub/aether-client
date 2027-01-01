@@ -51,6 +51,16 @@ public final class Modules {
         add(new Module("bossbar", "Hide Boss Bar", VISUAL, false, null));
         add(new Module("titles", "Hide Titles", VISUAL, false, null));
         add(new Module("chattime", "Chat Timestamps", UTILITY, false, null));
+        add(new Module("outline", "Block Outline", VISUAL, false, null, color("color", "Colour", 0xFFFFFFFF), slider("width", "Thickness", 2, 1, 6)));
+        add(new Module("hitcolor", "Hit Color", PVP, false, null, color("color", "Colour", 0xFF40C8FF)));
+        add(new Module("tnt", "TNT Countdown", VISUAL, false, null));
+        add(new Module("itemphysics", "Item Physics", VISUAL, false, null));
+        add(new Module("crits", "More Crits", PVP, false, null, slider("amount", "Amount", 2, 1, 5), toggle("sharp", "Sharpness sparks", true)));
+        add(new Module("noparticles", "Hide Particles", VISUAL, false, null));
+        add(new Module("nofire", "Hide Fire Overlay", VISUAL, false, null));
+        add(new Module("motionblur", "Motion Blur", VISUAL, false, null, choice("strength", "Strength", "low", "medium", "high")));
+        add(new Module("screenshots", "Screenshots", UTILITY, false, null));
+        add(new Module("autotext", "Auto Text", UTILITY, false, null, choice("message", "Message", "gg", "gl hf", "wp", "hello")));
     }
 
     private void add(Module m) {

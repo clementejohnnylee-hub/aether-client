@@ -21,8 +21,8 @@ public final class KeybindsScreen extends AetherScreen {
 	@Override
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
 		int from = top + 28, to = top + panelH - 40;
-		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey, AetherClient.emoteKey, AetherClient.lookKey, AetherClient.snapKey, AetherClient.watchKey, AetherClient.waypointKey};
-		String[] names = {"Open Mods Menu", "Zoom", "Emote Wheel", "Freelook", "Snaplook", "Stopwatch", "Add Waypoint"};
+		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey, AetherClient.emoteKey, AetherClient.lookKey, AetherClient.snapKey, AetherClient.watchKey, AetherClient.waypointKey, AetherClient.textKey};
+		String[] names = {"Open Mods Menu", "Zoom", "Emote Wheel", "Freelook", "Snaplook", "Stopwatch", "Add Waypoint", "Auto Text"};
 		maxScroll = Math.max(0, keys.length * (ROW + 8) - (to - from));
 		clip(g, from, to);
 		int y = from - (int) scroll;
