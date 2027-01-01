@@ -455,6 +455,55 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());
 
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_angel", "hat_crown", "face_visor", "back_jetpack", "pet_slime", "aura_rainbow", "cape_galaxy"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-a-back");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_angel", "hat_crown", "face_visor", "back_jetpack", "pet_slime", "aura_rainbow", "cape_galaxy"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-a-front");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_butterfly", "hat_wizard", "face_fox", "back_sword", "pet_ghost", "fx_hearts", "cape_mountain"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-b-back");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_butterfly", "hat_wizard", "face_fox", "back_sword", "pet_ghost", "fx_hearts", "cape_mountain"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-b-front");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_mecha", "hat_headphones", "back_pack", "pet_drone", "aura_orbs", "cape_flame"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-c-back");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"wings_mecha", "hat_headphones", "back_pack", "pet_drone", "aura_orbs", "cape_flame"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			mc.player.setXRot(5);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("new-c-front");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		context.setScreen(() -> new WardrobeScreen(null));
 		context.waitTicks(5);
 		click("cat:Wings");
