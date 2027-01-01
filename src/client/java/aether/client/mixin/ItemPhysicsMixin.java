@@ -23,13 +23,21 @@ public class ItemPhysicsMixin {
 	@Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
 			at = @At("HEAD"), cancellable = true)
 	private void aether$lie(ItemEntityRenderState state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
-		if (!AetherClient.module("itemphysics").enabled) return;
+		boolean flat = AetherClient.module("items2d").enabled;
+		if (!flat && !AetherClient.module("itemphysics").enabled) return;
 		ci.cancel();
 		if (state.item.isEmpty()) return;
 		poses.pushPose();
-		poses.translate(0, 0.03f, 0);
-		poses.mulPose(Axis.YP.rotation(state.bobOffset));
-		poses.mulPose(Axis.XP.rotationDegrees(90));
+		if (flat) {
+			// A thin picture that always faces you.
+			poses.translate(0, 0.15f, 0);
+			poses.mulPose(camera.orientation);
+			poses.scale(1, 1, 0.02f);
+		} else {
+			poses.translate(0, 0.03f, 0);
+			poses.mulPose(Axis.YP.rotation(state.bobOffset));
+			poses.mulPose(Axis.XP.rotationDegrees(90));
+		}
 		ItemEntityRenderer.submitMultipleFromCount(poses, collector, state.lightCoords, state, aether$random);
 		poses.popPose();
 	}

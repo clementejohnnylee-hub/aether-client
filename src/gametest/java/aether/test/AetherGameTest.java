@@ -23,6 +23,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import aether.client.Emotes;
 import aether.client.Tweaks;
 import aether.client.Visuals;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.StringDecomposer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import aether.client.gui.ScreenshotsScreen;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -412,6 +416,36 @@ public class AetherGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		context.takeScreenshot("block-outline");
+		// ---- the third batch ----
+		context.runOnClient(mc -> {
+			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
+			for (String id : new String[] {"cooldowns", "tracker", "pvpinfo", "waila", "teamview", "shinypots", "menublur", "saturation2", "fog",
+					"items2d", "nametags", "nickhider", "tooltips", "tabping"}) {
+				AetherClient.module(id).enabled = true;
+			}
+		});
+		world.getServer().runCommand("give @a ender_pearl 5");
+		world.getServer().runCommand("give @a totem_of_undying 1");
+		context.waitTicks(10);
+		context.runOnClient(mc -> mc.player.getCooldowns().addCooldown(new ItemStack(Items.ENDER_PEARL), 400));
+		context.waitTicks(5);
+		check("Menu Blur sets the blur amount", mc -> mc.options.menuBackgroundBlurriness().get() == 8);
+		check("Shiny Pots makes potions glint", mc -> new ItemStack(Items.POTION).hasFoil() && !new ItemStack(Items.STICK).hasFoil());
+		check("Nick Hider swaps your name in drawn text", mc -> {
+			StringBuilder drawn = new StringBuilder();
+			StringDecomposer.iterateFormatted(mc.getUser().getName(), Style.EMPTY, (index, style, code) -> {
+				drawn.appendCodePoint(code);
+				return true;
+			});
+			return drawn.toString().equals("You");
+		});
+		check("the saturation shader loads", mc -> Visuals.saturationChain() != null);
+		context.takeScreenshot("third-batch");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.runOnClient(mc -> mc.player.setXRot(20));
+		context.waitTicks(10);
+		context.takeScreenshot("nametag");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());

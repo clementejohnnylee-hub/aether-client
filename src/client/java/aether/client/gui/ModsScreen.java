@@ -155,6 +155,13 @@ public final class ModsScreen extends AetherScreen {
 			case "autotext" -> Icons.Icon.CHAT;
 			case "hitcolor", "crits" -> Icons.Icon.SWORD;
 			case "noparticles", "motionblur" -> Icons.Icon.SPARK;
+			case "cooldowns" -> Icons.Icon.CLOCK;
+			case "tracker", "items2d" -> Icons.Icon.FOLDER;
+			case "pvpinfo", "shinypots" -> Icons.Icon.SWORD;
+			case "waila", "nametags" -> Icons.Icon.TAG;
+			case "teamview", "tabping" -> Icons.Icon.PEOPLE;
+			case "nickhider" -> Icons.Icon.PERSON;
+			case "menublur", "fog", "saturation2" -> Icons.Icon.CLOUD;
 			default -> Icons.Icon.GRID;
 		};
 	}

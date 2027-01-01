@@ -50,7 +50,7 @@ public final class CoreTest {
         test("menu search and categories", () -> {
             var m = new Modules();
             check(m.search("CoUnt", null).size() == 6);
-            check(m.search("", Module.Category.PVP).size() == 9);
+            check(m.search("", Module.Category.PVP).size() == 10);
         });
         test("hud stays on screen at many sizes", () -> {
             var box = new HudBox(0, 0);

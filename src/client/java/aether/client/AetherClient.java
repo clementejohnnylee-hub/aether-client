@@ -203,6 +203,10 @@ public class AetherClient implements ClientModInitializer {
 
 	/** True when the scroll was used for zooming and must not switch hotbar slots. */
 	public static boolean scrollZoom(double amount) {
+		// The wheel also moves long item descriptions.
+		if (module("tooltips").enabled && Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+			Tweaks.tooltipScroll += (float) amount * 10;
+		}
 		if (amount == 0 || !isZooming()) return false;
 		zoomScroll = Math.clamp(zoomScroll * (amount > 0 ? 1.2 : 1 / 1.2), 0.2, 5);
 		return true;

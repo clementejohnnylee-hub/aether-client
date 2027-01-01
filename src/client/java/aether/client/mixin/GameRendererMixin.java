@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class GameRendererMixin {
 	@Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
 	private void aether$blur(net.minecraft.client.DeltaTracker delta, CallbackInfo ci) {
-		aether.client.Visuals.motionBlur();
+		aether.client.Visuals.postEffects();
 	}
 
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)

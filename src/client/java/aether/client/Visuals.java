@@ -37,10 +37,21 @@ public final class Visuals {
 				LevelTargetBundle.MAIN_TARGETS);
 	}
 
-	public static void motionBlur() {
+	public static PostChain saturationChain() {
+		String level = AetherClient.module("saturation2").setting("level").choice();
+		return Minecraft.getInstance().getShaderManager().getPostChain(Identifier.fromNamespaceAndPath("aether", "sat_" + level),
+				LevelTargetBundle.MAIN_TARGETS);
+	}
+
+	/** Runs after the world is drawn and before the HUD. */
+	public static void postEffects() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!AetherClient.module("motionblur").enabled || mc.level == null) return;
-		PostChain chain = blurChain();
+		if (mc.level == null) return;
+		if (AetherClient.module("saturation2").enabled) run(mc, saturationChain());
+		if (AetherClient.module("motionblur").enabled) run(mc, blurChain());
+	}
+
+	private static void run(Minecraft mc, PostChain chain) {
 		if (chain != null) chain.process(mc.getMainRenderTarget(), ((GameRendererPoolMixin) mc.gameRenderer).aether$pool());
 	}
 

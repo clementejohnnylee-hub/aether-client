@@ -31,6 +31,7 @@ public final class Tweaks {
 	private static boolean watching, looking, snapping;
 	private static CameraType before;
 	public static int combo;
+	public static float tooltipScroll;
 	public static double reach;
 	public static float lookYaw, lookPitch;
 
@@ -82,6 +83,7 @@ public final class Tweaks {
 		borrow("fov", mc.options.fovEffectScale(), 0.0, false);
 		borrow("bobbing", mc.options.bobView(), false, false);
 		borrow("sneak", mc.options.toggleCrouch(), true, false);
+		borrow("menublur", mc.options.menuBackgroundBlurriness(), 0, false);
 	}
 
 	public static void tick(Minecraft mc) {
@@ -90,6 +92,8 @@ public final class Tweaks {
 		borrow("fov", mc.options.fovEffectScale(), 0.0, on("fov"));
 		borrow("bobbing", mc.options.bobView(), false, on("bobbing"));
 		borrow("sneak", mc.options.toggleCrouch(), true, on("sneak"));
+		borrow("menublur", mc.options.menuBackgroundBlurriness(), (int) Math.round(AetherClient.module("menublur").setting("amount").number()), on("menublur"));
+		if (mc.screen == null) tooltipScroll = 0;
 		debug(mc, DebugScreenEntries.ENTITY_HITBOXES, "hitbox");
 		debug(mc, DebugScreenEntries.CHUNK_BORDERS, "chunks");
 

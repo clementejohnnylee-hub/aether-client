@@ -13,6 +13,11 @@ import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -159,6 +164,55 @@ public final class Hud {
 			case "waypoints" -> {
 				return waypoints(g, m, preview);
 			}
+			case "cooldowns" -> {
+				List<String> lines = new ArrayList<>();
+				if (player != null) {
+					for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+						ItemStack stack = player.getInventory().getItem(i);
+						float left = stack.isEmpty() ? 0 : player.getCooldowns().getCooldownPercent(stack, 0);
+						String s = stack.getHoverName().getString() + " " + Math.round(left * 100) + "%";
+						if (left > 0 && !lines.contains(s)) lines.add(s);
+					}
+				}
+				return list(g, m, lines, preview ? "Cooldowns" : null);
+			}
+			case "tracker" -> {
+				List<String> lines = new ArrayList<>();
+				if (player != null) {
+					for (var item : List.of(Items.TOTEM_OF_UNDYING, Items.ENDER_PEARL, Items.GOLDEN_APPLE, Items.ARROW)) {
+						int count = 0;
+						for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+							ItemStack stack = player.getInventory().getItem(i);
+							if (stack.is(item)) count += stack.getCount();
+						}
+						if (count > 0) lines.add(new ItemStack(item).getHoverName().getString() + ": " + count);
+					}
+				}
+				return list(g, m, lines, preview ? "Item tracker" : null);
+			}
+			case "pvpinfo" -> {
+				if (mc.crosshairPickEntity instanceof LivingEntity target) {
+					return list(g, m, List.of(target.getName().getString(),
+							String.format(Locale.ROOT, "%.1f / %.0f HP", target.getHealth(), target.getMaxHealth())), null);
+				}
+				return preview ? line(g, m, "PvP info") : null;
+			}
+			case "waila" -> {
+				if (mc.hitResult instanceof EntityHitResult e) return line(g, m, e.getEntity().getName().getString());
+				if (mc.level != null && mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK) {
+					return line(g, m, mc.level.getBlockState(b.getBlockPos()).getBlock().getName().getString());
+				}
+				return preview ? line(g, m, "Looking at") : null;
+			}
+			case "teamview" -> {
+				List<String> lines = new ArrayList<>();
+				if (player != null) {
+					for (var other : mc.level.players()) {
+						if (other != player && player.isAlliedTo(other)) lines.add(other.getName().getString() + " " + Math.round(other.distanceTo(player)) + "m");
+					}
+				}
+				return list(g, m, lines, preview ? "Team view" : null);
+			}
 			default -> {
 				return null;
 			}
@@ -167,6 +221,11 @@ public final class Hud {
 
 	private static int[] line(GuiGraphics g, Module m, String value) {
 		return text(g, m.setting("color").argb(), true, value);
+	}
+
+	private static int[] list(GuiGraphics g, Module m, List<String> lines, String empty) {
+		if (lines.isEmpty()) return empty == null ? null : line(g, m, empty);
+		return text(g, m.setting("color").argb(), true, lines.toArray(String[]::new));
 	}
 
 	private static String gameClock(long dayTime) {
