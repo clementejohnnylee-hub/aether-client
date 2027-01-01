@@ -49,8 +49,8 @@ public final class CoreTest {
         });
         test("menu search and categories", () -> {
             var m = new Modules();
-            check(m.search("CoUnt", null).size() == 2);
-            check(m.search("", Module.Category.PVP).size() == 2);
+            check(m.search("CoUnt", null).size() == 5);
+            check(m.search("", Module.Category.PVP).size() == 7);
         });
         test("hud stays on screen at many sizes", () -> {
             var box = new HudBox(0, 0);
