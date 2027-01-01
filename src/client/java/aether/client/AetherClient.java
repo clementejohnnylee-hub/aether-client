@@ -43,7 +43,8 @@ public class AetherClient implements ClientModInitializer {
 
 	public static ProfileStore profiles;
 	public static aether.core.Accounts accounts;
-	public static KeyMapping menuKey, zoomKey, emoteKey;
+	public static KeyMapping menuKey, zoomKey, emoteKey, lookKey, snapKey, watchKey, waypointKey;
+	public static aether.core.Waypoints waypoints;
 	/** Turned off by the automated test, which needs the vanilla title screen. */
 	public static boolean customTitle = true;
 
@@ -74,6 +75,16 @@ public class AetherClient implements ClientModInitializer {
 
 		emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
+		lookKey = key(category, "freelook", GLFW.GLFW_KEY_LEFT_ALT);
+		snapKey = key(category, "snaplook", GLFW.GLFW_KEY_G);
+		watchKey = key(category, "stopwatch", GLFW.GLFW_KEY_J);
+		waypointKey = key(category, "waypoint", GLFW.GLFW_KEY_N);
+		waypoints = new aether.core.Waypoints(FabricLoader.getInstance().getConfigDir().resolve("aether/waypoints.v1.txt"));
+		Tweaks.init();
+		hideable(VanillaHudElements.SCOREBOARD, "scoreboard");
+		hideable(VanillaHudElements.BOSS_BAR, "bossbar");
+		hideable(VanillaHudElements.TITLE_AND_SUBTITLE, "titles");
+
 		HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST, Identifier.fromNamespaceAndPath("aether", "hud"), (g, delta) -> Hud.render(g));
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
@@ -94,7 +105,20 @@ public class AetherClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(AetherClient::tick);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> save());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+			Tweaks.restore(mc);
+			save();
+		});
+	}
+
+	private static KeyMapping key(KeyMapping.Category category, String id, int code) {
+		return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aether." + id, InputConstants.Type.KEYSYM, code, category));
+	}
+
+	private static void hideable(Identifier element, String mod) {
+		HudElementRegistry.replaceElement(element, vanilla -> (g, delta) -> {
+			if (!module(mod).enabled) vanilla.render(g, delta);
+		});
 	}
 
 	/** Plays an emote seen from the front, then puts the camera back. */
@@ -137,6 +161,7 @@ public class AetherClient implements ClientModInitializer {
 		while (emoteKey.consumeClick()) {
 			if (mc.screen == null) mc.setScreen(new aether.client.gui.EmoteWheelScreen());
 		}
+		Tweaks.tick(mc);
 		Module zoom = module("zoom");
 		boolean toggle = zoom.setting("mode").choice().equals("toggle");
 		while (zoomKey.consumeClick()) {

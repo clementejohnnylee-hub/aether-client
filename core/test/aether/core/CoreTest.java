@@ -22,6 +22,15 @@ public final class CoreTest {
     public static void main(String[] args) throws Exception {
         Path tmp = Files.createTempDirectory("aether");
 
+        test("waypoints persist per world", () -> {
+            var f = tmp.resolve("points.txt");
+            var w = new Waypoints(f);
+            var a = w.add("world", "overworld", 1, 2, 3);
+            w.add("other", "overworld", 4, 5, 6);
+            check(new Waypoints(f).in("world", "overworld").equals(List.of(a)));
+            w.remove(a);
+            check(new Waypoints(f).in("world", "overworld").isEmpty() && new Waypoints(f).in("other", "overworld").size() == 1);
+        });
         test("json round trip", () -> {
             var in = Map.of("a", List.of(1.0, true, "q\"\\\n\u0001"));
             check(Json.parse(Json.write(in)).equals(in));

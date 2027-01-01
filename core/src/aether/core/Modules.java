@@ -21,6 +21,36 @@ public final class Modules {
                 slider("size", "Size", 5, 1, 20), slider("gap", "Gap", 2, 0, 10), color("color", "Colour", 0xFFFFFFFF), toggle("outline", "Outline", true)));
         add(new Module("sprint", "Toggle Sprint", PVP, false, new HudBox(0, 0.92), toggle("label", "Show status", true)));
         add(new Module("zoom", "Zoom", VISUAL, true, null, choice("mode", "Button", "hold", "toggle"), slider("factor", "Magnification", 4, 1.5, 10), toggle("smooth", "Smooth", true)));
+        add(new Module("clock", "Clock", HUD, false, new HudBox(0.22, 0.12), color("color", "Text colour", 0xFFFFFFFF), choice("source", "Time", "real", "game")));
+        add(new Module("days", "Day Counter", HUD, false, new HudBox(0.22, 0.21), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("speed", "Speed", HUD, false, new HudBox(0.22, 0.3), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("memory", "Memory Usage", HUD, false, new HudBox(0.22, 0.39), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("server", "Server Address", HUD, false, new HudBox(0.22, 0.48), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("biome", "Biome", HUD, false, new HudBox(0.22, 0.57), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("light", "Light Level", HUD, false, new HudBox(0.22, 0.66), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("saturation", "Saturation", HUD, false, new HudBox(0.22, 0.75), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("itemcount", "Item Counter", HUD, false, new HudBox(0.72, 0.12), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("combo", "Combo Counter", HUD, false, new HudBox(0.72, 0.21), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("reach", "Reach Display", HUD, false, new HudBox(0.72, 0.3), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("stopwatch", "Stopwatch", HUD, false, new HudBox(0.72, 0.39), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("playtime", "Playtime", HUD, false, new HudBox(0.72, 0.48), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("pack", "Pack Display", HUD, false, new HudBox(0.72, 0.57), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("waypoints", "Waypoints", HUD, false, new HudBox(0.72, 0.66), color("color", "Text colour", 0xFFFFFFFF), toggle("distance", "Show distance", true)));
+        add(new Module("sneak", "Toggle Sneak", PVP, false, null));
+        add(new Module("hitbox", "Hitboxes", PVP, false, null));
+        add(new Module("hurtcam", "No Hurt Cam", PVP, false, null));
+        add(new Module("freelook", "Freelook", PVP, false, null));
+        add(new Module("snaplook", "Snaplook", PVP, false, null, choice("view", "View", "back", "front")));
+        add(new Module("fullbright", "Fullbright", VISUAL, false, null));
+        add(new Module("time", "Time Changer", VISUAL, false, null, choice("time", "Time of day", "noon", "sunrise", "sunset", "midnight")));
+        add(new Module("weather", "Weather Changer", VISUAL, false, null, choice("weather", "Weather", "clear", "rain", "thunder")));
+        add(new Module("fov", "Steady FOV", VISUAL, false, null));
+        add(new Module("bobbing", "No View Bobbing", VISUAL, false, null));
+        add(new Module("chunks", "Chunk Borders", VISUAL, false, null));
+        add(new Module("scoreboard", "Hide Scoreboard", VISUAL, false, null));
+        add(new Module("bossbar", "Hide Boss Bar", VISUAL, false, null));
+        add(new Module("titles", "Hide Titles", VISUAL, false, null));
+        add(new Module("chattime", "Chat Timestamps", UTILITY, false, null));
     }
 
     private void add(Module m) {

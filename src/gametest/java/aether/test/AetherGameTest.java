@@ -21,6 +21,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import aether.client.Emotes;
+import aether.client.Tweaks;
+import aether.client.gui.WaypointsScreen;
 import aether.client.cosmetics.Outfits;
 import aether.client.cosmetics.Wardrobe;
 import aether.client.gui.WardrobeScreen;
@@ -304,6 +306,60 @@ public class AetherGameTest implements FabricClientGameTest {
 		check("tapping a slice plays it", mc -> mc.screen == null && "dab".equals(Emotes.current()));
 		context.runOnClient(mc -> Emotes.play("stop"));
 		context.waitTicks(3);
+
+		// ---- the extra mods ----
+		context.runOnClient(mc -> {
+			for (String id : new String[] {"clock", "days", "speed", "memory", "server", "biome", "light", "saturation", "itemcount", "combo", "reach",
+					"stopwatch", "playtime", "pack", "waypoints", "fullbright", "time", "weather", "hurtcam", "fov", "bobbing", "sneak", "hitbox",
+					"chunks", "scoreboard", "bossbar", "titles", "chattime", "freelook", "snaplook"}) {
+				AetherClient.module(id).enabled = true;
+			}
+			AetherClient.module("time").setting("time").set("midnight");
+			AetherClient.module("weather").setting("weather").set("rain");
+		});
+		context.waitTicks(10);
+		check("Fullbright raises the brightness", mc -> mc.options.gamma().get() > 1);
+		check("Time Changer sets midnight", mc -> mc.level.getDayTime() % 24000 == 18000);
+		check("Weather Changer makes rain", mc -> mc.level.getRainLevel(1) > 0.9f);
+		check("No Hurt Cam and Toggle Sneak apply", mc -> mc.options.damageTiltStrength().get() == 0 && mc.options.toggleCrouch().get());
+		input.pressKey(GLFW.GLFW_KEY_N);
+		context.waitTicks(3);
+		input.pressKey(GLFW.GLFW_KEY_J);
+		context.waitTicks(20);
+		check("the waypoint key saves a place", mc -> AetherClient.waypoints.in(Tweaks.world(mc), Tweaks.dimension(mc)).size() == 1);
+		check("the stopwatch key starts it", mc -> Tweaks.watchRunning());
+		world.getServer().runCommand("execute at @p run summon minecraft:husk ^ ^ ^2 {NoAI:1b}");
+		context.runOnClient(mc -> mc.player.setXRot(0));
+		context.waitTicks(10);
+		input.pressKey(options -> options.keyAttack);
+		context.waitTicks(3);
+		check("hitting a mob fills reach and combo", mc -> Tweaks.reach > 0.5 && Tweaks.combo == 1);
+		context.takeScreenshot("extra-mods");
+		input.holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+		context.waitTicks(3);
+		float yaw = context.computeOnClient(mc -> mc.player.getYRot());
+		context.runOnClient(mc -> mc.player.turn(600, 0));
+		context.waitTicks(3);
+		check("Freelook turns the camera and not the player", mc -> mc.player.getYRot() == yaw && Tweaks.lookYaw != yaw);
+		context.takeScreenshot("freelook");
+		input.releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+		context.waitTicks(3);
+		check("letting go returns to first person", mc -> mc.options.getCameraType() == CameraType.FIRST_PERSON);
+		context.setScreen(() -> new WaypointsScreen(null));
+		context.waitTicks(3);
+		click("forget:0");
+		check("a waypoint can be deleted", mc -> AetherClient.waypoints.in(Tweaks.world(mc), Tweaks.dimension(mc)).isEmpty());
+		context.setScreen(() -> new ModsScreen(null));
+		context.waitTicks(3);
+		click("tab:Utility");
+		context.takeScreenshot("mods-utility");
+		click("tab:All");
+		context.runOnClient(mc -> mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -100));
+		context.waitTicks(3);
+		context.takeScreenshot("mods-bottom");
+		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
+		context.waitTicks(5);
+		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());
 
 		context.setScreen(() -> new WardrobeScreen(null));
 		context.waitTicks(5);

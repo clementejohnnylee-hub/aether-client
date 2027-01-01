@@ -60,6 +60,10 @@ public final class SettingsScreen extends AetherScreen {
 				Hud.shape(g, module, cx, cy, 0, module.setting("color").argb());
 			}
 		}
+		if (module.id.equals("waypoints")) {
+			button(g, "points", "Manage waypoints", left + 6, top + panelH - 40, panelW - 12, CARD, mouseX, mouseY,
+					() -> minecraft.setScreen(new WaypointsScreen(this)));
+		}
 		button(g, "toggle", module.enabled ? "Mod is ON" : "Mod is OFF", left + 6, top + panelH - 20, panelW / 2 - 8,
 				module.enabled ? ON : OFF, mouseX, mouseY, () -> module.enabled = !module.enabled);
 		button(g, "reset", "Reset to default", left + panelW / 2 + 2, top + panelH - 20, panelW / 2 - 8, CARD, mouseX, mouseY, module::reset);

@@ -2,5 +2,9 @@
 	"key.category.aether.main": "Aether Client",
 	"key.aether.menu": "Open Mods Menu",
 	"key.aether.zoom": "Zoom",
-	"key.aether.emotes": "Emote Wheel"
+	"key.aether.emotes": "Emote Wheel",
+	"key.aether.freelook": "Freelook",
+	"key.aether.snaplook": "Snaplook",
+	"key.aether.stopwatch": "Stopwatch",
+	"key.aether.waypoint": "Add Waypoint"
 }

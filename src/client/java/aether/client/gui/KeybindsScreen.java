@@ -20,9 +20,12 @@ public final class KeybindsScreen extends AetherScreen {
 
 	@Override
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
-		int y = top + 30;
-		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey, AetherClient.emoteKey};
-		String[] names = {"Open Mods Menu", "Zoom", "Emote Wheel"};
+		int from = top + 28, to = top + panelH - 40;
+		KeyMapping[] keys = {AetherClient.menuKey, AetherClient.zoomKey, AetherClient.emoteKey, AetherClient.lookKey, AetherClient.snapKey, AetherClient.watchKey, AetherClient.waypointKey};
+		String[] names = {"Open Mods Menu", "Zoom", "Emote Wheel", "Freelook", "Snaplook", "Stopwatch", "Add Waypoint"};
+		maxScroll = Math.max(0, keys.length * (ROW + 8) - (to - from));
+		clip(g, from, to);
+		int y = from - (int) scroll;
 		for (int i = 0; i < keys.length; i++) {
 			KeyMapping k = keys[i];
 			Ui.text(g, names[i], left + 8, y + 4, 0xFFFFFFFF, false);
@@ -32,7 +35,8 @@ public final class KeybindsScreen extends AetherScreen {
 			if (clash) Ui.text(g, "Also used by another control", left + 8, y + 15, 0xFFFF8080, false);
 			y += ROW + 8;
 		}
-		Ui.text(g, "Tap a key button, then press the new key.", left + 8, y + 4, 0xFFB9B9D0, false);
+		unclip(g);
+		Ui.text(g, "Tap a key button, then press the new key.", left + 100, top + panelH - 29, 0xFFB9B9D0, false);
 		button(g, "defaults", "Reset keys", left + 6, top + panelH - 34, 90, CARD, mouseX, mouseY, () -> {
 			for (KeyMapping k : keys) bind(k, k.getDefaultKey());
 		});

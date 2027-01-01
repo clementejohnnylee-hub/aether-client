@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "aether.client.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["GameRendererMixin", "MouseHandlerMixin", "KeyMappingMixin", "AvatarRendererMixin", "PlayerModelMixin", "MinecraftMixin"],
+	"client": ["GameRendererMixin", "MouseHandlerMixin", "KeyMappingMixin", "AvatarRendererMixin", "PlayerModelMixin", "MinecraftMixin", "OptionMixin", "EntityTurnMixin", "CameraMixin", "ChatMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

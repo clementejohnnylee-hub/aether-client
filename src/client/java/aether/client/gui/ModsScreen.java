@@ -137,6 +137,20 @@ public final class ModsScreen extends AetherScreen {
 			case "crosshair" -> Icons.Icon.CROSSHAIR;
 			case "sprint" -> Icons.Icon.WIND;
 			case "zoom" -> Icons.Icon.ZOOM;
+			case "clock", "stopwatch", "playtime", "time" -> Icons.Icon.CLOCK;
+			case "days" -> Icons.Icon.CALENDAR;
+			case "speed" -> Icons.Icon.BOLT;
+			case "memory" -> Icons.Icon.CHART;
+			case "server", "biome" -> Icons.Icon.PLANET;
+			case "light", "fullbright" -> Icons.Icon.SUN;
+			case "saturation", "hurtcam" -> Icons.Icon.HEART;
+			case "itemcount", "pack" -> Icons.Icon.FOLDER;
+			case "combo", "reach" -> Icons.Icon.SWORD;
+			case "waypoints" -> Icons.Icon.TAG;
+			case "freelook", "snaplook" -> Icons.Icon.EYE;
+			case "weather" -> Icons.Icon.CLOUD;
+			case "fov" -> Icons.Icon.CAMERA;
+			case "chattime" -> Icons.Icon.CHAT;
 			default -> Icons.Icon.GRID;
 		};
 	}

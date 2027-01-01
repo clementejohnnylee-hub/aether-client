@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -96,10 +97,99 @@ public final class Hud {
 			case "potions" -> {
 				return potions(g, m, preview);
 			}
+			case "clock" -> {
+				String t = m.setting("source").choice().equals("real") || mc.level == null
+						? java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.ROOT))
+						: gameClock(mc.level.getDayTime());
+				return line(g, m, t);
+			}
+			case "days" -> {
+				return line(g, m, "Day " + (mc.level == null ? 0 : mc.level.getDayTime() / 24000));
+			}
+			case "speed" -> {
+				double v = player == null ? 0 : Math.hypot(player.getX() - player.xOld, player.getZ() - player.zOld) * 20;
+				return line(g, m, String.format(Locale.ROOT, "%.1f blocks/s", v));
+			}
+			case "memory" -> {
+				Runtime r = Runtime.getRuntime();
+				return line(g, m, "RAM " + (r.totalMemory() - r.freeMemory()) / 1048576 + " / " + r.maxMemory() / 1048576 + " MB");
+			}
+			case "server" -> {
+				return line(g, m, mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "Singleplayer");
+			}
+			case "biome" -> {
+				String biome = player == null ? "plains" : mc.level.getBiome(player.blockPosition()).unwrapKey().map(k -> k.identifier().getPath()).orElse("unknown");
+				return line(g, m, "Biome: " + biome.replace('_', ' '));
+			}
+			case "light" -> {
+				return line(g, m, "Light " + (player == null ? 15 : mc.level.getBrightness(LightLayer.BLOCK, player.blockPosition())));
+			}
+			case "saturation" -> {
+				return line(g, m, String.format(Locale.ROOT, "Saturation %.1f", player == null ? 5f : player.getFoodData().getSaturationLevel()));
+			}
+			case "itemcount" -> {
+				ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
+				if (held.isEmpty()) return preview ? line(g, m, "Item count") : null;
+				int count = 0;
+				for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+					ItemStack stack = player.getInventory().getItem(i);
+					if (ItemStack.isSameItem(stack, held)) count += stack.getCount();
+				}
+				return line(g, m, held.getHoverName().getString() + " x" + count);
+			}
+			case "combo" -> {
+				return line(g, m, Tweaks.combo == 0 ? "No combo" : Tweaks.combo + " combo");
+			}
+			case "reach" -> {
+				return line(g, m, Tweaks.reach == 0 ? "No hits yet" : String.format(Locale.ROOT, "%.2f blocks", Tweaks.reach));
+			}
+			case "stopwatch" -> {
+				return line(g, m, Tweaks.stopwatch());
+			}
+			case "playtime" -> {
+				return line(g, m, "Played " + Tweaks.playtime());
+			}
+			case "pack" -> {
+				String pack = "Default";
+				for (var p : mc.getResourcePackRepository().getSelectedPacks()) {
+					if (p.getId().startsWith("file/")) pack = p.getTitle().getString();
+				}
+				return line(g, m, "Pack: " + pack);
+			}
+			case "waypoints" -> {
+				return waypoints(g, m, preview);
+			}
 			default -> {
 				return null;
 			}
 		}
+	}
+
+	private static int[] line(GuiGraphics g, Module m, String value) {
+		return text(g, m.setting("color").argb(), true, value);
+	}
+
+	private static String gameClock(long dayTime) {
+		long minutes = (dayTime % 24000 + 6000) % 24000 * 60 / 1000;
+		return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
+	}
+
+	/** Each saved place with an arrow toward it. */
+	private static int[] waypoints(GuiGraphics g, Module m, boolean preview) {
+		Minecraft mc = Minecraft.getInstance();
+		var points = mc.player == null ? List.<aether.core.Waypoints.Point>of()
+				: AetherClient.waypoints.in(Tweaks.world(mc), Tweaks.dimension(mc));
+		if (points.isEmpty()) return preview ? line(g, m, "Waypoints") : null;
+		String[] arrows = {"ahead", "right", "behind", "left"};
+		List<String> lines = new ArrayList<>();
+		for (var p : points.subList(0, Math.min(6, points.size()))) {
+			double dx = p.x() + 0.5 - mc.player.getX(), dz = p.z() + 0.5 - mc.player.getZ();
+			float turn = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getYRot());
+			String way = arrows[Math.floorMod(Math.round(turn / 90), 4)];
+			String distance = m.setting("distance").on() ? " " + Math.round(Math.hypot(dx, dz)) + "m" : "";
+			lines.add(p.name() + distance + " " + way);
+		}
+		return text(g, m.setting("color").argb(), true, lines.toArray(String[]::new));
 	}
 
 	private static int[] text(GuiGraphics g, int color, boolean background, String... lines) {
