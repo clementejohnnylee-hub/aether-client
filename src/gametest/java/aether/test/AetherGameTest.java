@@ -227,7 +227,7 @@ public class AetherGameTest implements FabricClientGameTest {
 
 			Path jar = FabricLoader.getInstance().getGameDir().resolve("mods/zz-sample.jar");
 			writeSampleMod(jar);
-			wardrobe(input);
+			wardrobe(input, world);
 			context.setScreen(() -> new ModFilesScreen(null));
 			context.waitTicks(5);
 			click("file:sample");
@@ -240,7 +240,7 @@ public class AetherGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private void wardrobe(TestInput input) {
+	private void wardrobe(TestInput input, TestSingleplayerContext world) {
 		context.runOnClient(mc -> {
 			Wardrobe.clear();
 			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
