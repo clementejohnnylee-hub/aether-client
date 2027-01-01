@@ -61,11 +61,11 @@ public final class Modules {
         add(new Module("motionblur", "Motion Blur", VISUAL, false, null, choice("strength", "Strength", "low", "medium", "high")));
         add(new Module("screenshots", "Screenshots", UTILITY, false, null));
         add(new Module("autotext", "Auto Text", UTILITY, false, null, choice("message", "Message", "gg", "gl hf", "wp", "hello")));
-        add(new Module("cooldowns", "Cooldowns", HUD, false, new HudBox(0.5, 0.18), color("color", "Text colour", 0xFFFFFFFF)));
-        add(new Module("tracker", "Item Tracker", HUD, false, new HudBox(0.5, 0.26), color("color", "Text colour", 0xFFFFFFFF)));
-        add(new Module("pvpinfo", "PvP Info", HUD, false, new HudBox(0.5, 0.34), color("color", "Text colour", 0xFFFFFFFF)));
-        add(new Module("waila", "WAILA", HUD, false, new HudBox(0.5, 0.42), color("color", "Text colour", 0xFFFFFFFF)));
-        add(new Module("teamview", "Team View", HUD, false, new HudBox(0.5, 0.50), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("cooldowns", "Cooldowns", HUD, false, new HudBox(0.28, 0.22), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("tracker", "Item Tracker", HUD, false, new HudBox(0.72, 0.22), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("pvpinfo", "PvP Info", HUD, false, new HudBox(0.28, 0.5), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("waila", "WAILA", HUD, false, new HudBox(0.5, 0.08), color("color", "Text colour", 0xFFFFFFFF)));
+        add(new Module("teamview", "Team View", HUD, false, new HudBox(0.72, 0.5), color("color", "Text colour", 0xFFFFFFFF)));
         add(new Module("shinypots", "Shiny Pots", PVP, false, null));
         add(new Module("menublur", "Menu Blur", VISUAL, false, null, slider("amount", "Amount", 8, 0, 10)));
         add(new Module("saturation2", "Color Saturation", VISUAL, false, null, choice("level", "Level", "vivid", "max", "grey")));

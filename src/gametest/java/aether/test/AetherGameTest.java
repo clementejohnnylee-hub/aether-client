@@ -441,6 +441,9 @@ public class AetherGameTest implements FabricClientGameTest {
 		});
 		check("the saturation shader loads", mc -> Visuals.saturationChain() != null);
 		context.takeScreenshot("third-batch");
+		context.runOnClient(mc -> {
+			for (String id : new String[] {"cooldowns", "tracker", "pvpinfo", "waila", "teamview"}) AetherClient.module(id).enabled = false;
+		});
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.runOnClient(mc -> mc.player.setXRot(20));
 		context.waitTicks(10);
