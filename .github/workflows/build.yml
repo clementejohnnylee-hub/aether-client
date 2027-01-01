@@ -36,15 +36,12 @@ jobs:
           J=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/renderer/LevelRenderer.class' && { echo "$f"; break; }; done)
           echo "$J" > api.txt
           CP=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | tr '\n' ':')
-          for c in LevelRenderer entity.ItemEntityRenderer entity.state.ItemClusterRenderState texture.OverlayTexture entity.TntRenderer entity.state.TntRenderState debug.DebugRenderer GameRenderer PostChain; do
-            javap -p -cp "$J:$CP" net.minecraft.client.renderer.$c >> api.txt 2>&1 || true
-          done
-          for c in net.minecraft.client.particle.ParticleEngine net.minecraft.client.Screenshot net.minecraft.client.gui.components.debug.DebugScreenEntryList; do
+          for c in net.minecraft.client.renderer.fog.FogRenderer net.minecraft.client.renderer.fog.FogData net.minecraft.client.gui.components.PlayerTabOverlay \
+              net.minecraft.client.gui.GuiGraphics net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer \
+              net.minecraft.client.renderer.entity.ItemEntityRenderer net.minecraft.client.renderer.entity.state.ItemEntityRenderState net.minecraft.world.item.ItemStack \
+              net.minecraft.world.item.ItemCooldowns net.minecraft.util.StringDecomposer net.minecraft.client.renderer.ScreenEffectRenderer; do
             javap -p -cp "$J:$CP" $c >> api.txt 2>&1 || true
           done
-          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.debug.DebugRenderer >> api.txt 2>&1 || true
-          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.texture.OverlayTexture >> api.txt 2>&1 || true
-          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.LevelRenderer | grep -E '^  [a-zA-Z].*\(|renderBlockOutline|renderHitOutline|Gizmo|gizmo|invoke.*Outline' >> api.txt || true
           cp api.txt /tmp/api.txt
       - name: save report
         if: always()
