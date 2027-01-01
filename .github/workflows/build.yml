@@ -31,11 +31,26 @@ jobs:
           set -o pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           xvfb-run -a -s "-screen 0 854x480x24" ./gradlew runClientGameTest 2>&1 | tee test.log
+      - name: dump game signatures
+        run: |
+          J=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/renderer/LevelRenderer.class' && { echo "$f"; break; }; done)
+          echo "$J" > api.txt
+          CP=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | tr '\n' ':')
+          for c in LevelRenderer entity.ItemEntityRenderer entity.state.ItemClusterRenderState texture.OverlayTexture entity.TntRenderer entity.state.TntRenderState debug.DebugRenderer GameRenderer PostChain; do
+            javap -p -cp "$J:$CP" net.minecraft.client.renderer.$c >> api.txt 2>&1 || true
+          done
+          for c in net.minecraft.client.particle.ParticleEngine net.minecraft.client.Screenshot net.minecraft.client.gui.components.debug.DebugScreenEntryList; do
+            javap -p -cp "$J:$CP" $c >> api.txt 2>&1 || true
+          done
+          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.debug.DebugRenderer >> api.txt 2>&1 || true
+          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.texture.OverlayTexture >> api.txt 2>&1 || true
+          javap -c -p -cp "$J:$CP" net.minecraft.client.renderer.LevelRenderer | grep -E '^  [a-zA-Z].*\(|renderBlockOutline|renderHitOutline|Gizmo|gizmo|invoke.*Outline' >> api.txt || true
+          cp api.txt /tmp/api.txt
       - name: save report
         if: always()
         run: |
           mkdir -p /tmp/report
-          cp build.log test.log /tmp/report/ 2>/dev/null || true
+          cp build.log test.log api.txt /tmp/report/ 2>/dev/null || true
           find build -path '*screenshots*' -name '*.png' -exec cp {} /tmp/report/ \;
           cd /tmp/report
           git init -q -b report
