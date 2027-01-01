@@ -1,0 +1,3 @@
+{ "providers": [
+	{ "type": "bitmap", "file": "aether:font/badge.png", "height": 9, "ascent": 8, "chars": ["\ue000"] }
+] }

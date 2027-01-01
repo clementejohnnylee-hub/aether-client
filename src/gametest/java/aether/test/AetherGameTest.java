@@ -420,7 +420,7 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
 			for (String id : new String[] {"cooldowns", "tracker", "pvpinfo", "waila", "teamview", "shinypots", "menublur", "saturation2", "fog",
-					"items2d", "nametags", "nickhider", "tooltips", "tabping"}) {
+					"items2d", "nametags", "nickhider", "tooltips", "tabping", "badge"}) {
 				AetherClient.module(id).enabled = true;
 			}
 		});
@@ -440,6 +440,8 @@ public class AetherGameTest implements FabricClientGameTest {
 			return drawn.toString().equals("You");
 		});
 		check("the saturation shader loads", mc -> Visuals.saturationChain() != null);
+		check("your tab list name carries the Aether logo", mc -> mc.gui.getTabList()
+				.getNameForDisplay(mc.getConnection().getPlayerInfo(mc.player.getUUID())).getString().startsWith("\ue000"));
 		context.takeScreenshot("third-batch");
 		context.runOnClient(mc -> {
 			for (String id : new String[] {"cooldowns", "tracker", "pvpinfo", "waila", "teamview"}) AetherClient.module(id).enabled = false;

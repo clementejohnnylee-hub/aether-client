@@ -1,6 +1,9 @@
 package aether.client.mixin;
 
 import aether.client.AetherClient;
+import aether.client.Badge;
+import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
@@ -21,5 +24,10 @@ public class TabMixin {
 		String ping = String.valueOf(info.getLatency());
 		int color = info.getLatency() < 100 ? 0xFF55FF55 : info.getLatency() < 250 ? 0xFFFFFF55 : 0xFFFF5555;
 		g.drawString(mc.font, ping, x + width - mc.font.width(ping) - 1, y, color);
+	}
+
+	@Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
+	private void aether$badge(PlayerInfo info, CallbackInfoReturnable<Component> cir) {
+		if (Badge.isYou(info.getProfile().id())) cir.setReturnValue(Badge.before(cir.getReturnValue()));
 	}
 }

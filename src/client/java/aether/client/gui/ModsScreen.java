@@ -162,6 +162,7 @@ public final class ModsScreen extends AetherScreen {
 			case "teamview", "tabping" -> Icons.Icon.PEOPLE;
 			case "nickhider" -> Icons.Icon.PERSON;
 			case "menublur", "fog", "saturation2" -> Icons.Icon.CLOUD;
+			case "badge" -> Icons.Icon.SPARK;
 			default -> Icons.Icon.GRID;
 		};
 	}

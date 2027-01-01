@@ -75,6 +75,7 @@ public final class Modules {
         add(new Module("nickhider", "Nick Hider", UTILITY, false, null, choice("name", "Shown as", "You", "Player", "Hidden")));
         add(new Module("tooltips", "Scrollable Tooltips", UTILITY, false, null));
         add(new Module("tabping", "Tab Editor", UTILITY, false, null));
+        add(new Module("badge", "Aether Logo", UTILITY, true, null));
     }
 
     private void add(Module m) {
