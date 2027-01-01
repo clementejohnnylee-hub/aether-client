@@ -266,6 +266,13 @@ public class AetherGameTest implements FabricClientGameTest {
 			click("cat:" + look[0]);
 			context.takeScreenshot("new-" + look[0].toLowerCase(Locale.ROOT));
 		}
+		// The newest items sit at the bottom of each list.
+		for (String category : new String[] {"Wings", "Hats", "Capes", "Auras", "Particles", "Pets", "Extras"}) {
+			click("cat:" + category);
+			context.runOnClient(mc -> mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -100));
+			context.waitTicks(5);
+			context.takeScreenshot("bottom-" + category.toLowerCase(Locale.ROOT));
+		}
 		click("cat:Extras");
 		click("item:back_swords");
 		click("colour");
