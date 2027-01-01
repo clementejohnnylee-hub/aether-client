@@ -153,7 +153,7 @@ public final class CapeArt {
 			case "cape_storm" -> {
 				int jump = (int) Math.floor(phase * 8);
 				double bolt = 5 + Math.sin(ly * 1.9 + jump * 2.3) * 1.3 + Math.sin(ly * 4.1) * 0.5;
-				boolean strike = jump % 4 < 2;
+				boolean strike = jump % 4 < 3;
 				if (strike && Math.abs(lx - bolt) < 0.55) return 0xFFFFFFFF;
 				float glow = strike ? (float) Math.max(0, 1 - Math.abs(lx - bolt) / 3) : 0;
 				return Ui.mix(Ui.mix(0xFF0A0E1C, 0xFF232B45, (float) (ly / 16)), c, glow * 0.7f);
