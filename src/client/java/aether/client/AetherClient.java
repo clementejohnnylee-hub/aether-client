@@ -159,7 +159,7 @@ public class AetherClient implements ClientModInitializer {
 	}
 
 	private static void tick(Minecraft mc) {
-		if (customTitle && mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new TitleMenuScreen());
+		if (customTitle && module("theme").setting("mainmenu").on() && mc.screen != null && mc.screen.getClass() == TitleScreen.class) mc.setScreen(new TitleMenuScreen());
 		if (cameraBefore != null && Emotes.current() == null) {
 			mc.options.setCameraType(cameraBefore);
 			cameraBefore = null;

@@ -54,7 +54,7 @@ public final class HudEditorScreen extends AetherScreen {
 		int cx = width / 2, cy = height / 2;
 		Ui.logo(g, cx, cy - 44, 44, Ui.WHITE);
 		Ui.center(g, "AETHER CLIENT", cx, cy - 20, Ui.WHITE);
-		tile(g, "Settings", Icons.Icon.GEAR, cx - 68, cy - 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new KeybindsScreen(this)));
+		tile(g, "Settings", Icons.Icon.GEAR, cx - 68, cy - 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new MenuScreen(this)));
 		tile(g, "Mods", null, cx - 40, cy - 4, 80, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
 		tile(g, "Wardrobe", Icons.Icon.SHIRT, cx + 44, cy - 4, 24, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
 		button(g, "reset-hud", "Reset layout", cx - 40, cy + 24, 80, CARD, mouseX, mouseY, () -> {

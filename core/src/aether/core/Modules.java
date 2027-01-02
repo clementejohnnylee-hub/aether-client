@@ -77,7 +77,7 @@ public final class Modules {
         add(new Module("tabping", "Tab Editor", UTILITY, false, null));
         add(new Module("badge", "Aether Logo", UTILITY, true, null));
         add(new Module("theme", "Theme", VISUAL, true, null, choice("accent", "Colour", "graphite", "gold", "purple", "teal", "rose", "blue"),
-                slider("opacity", "Panel opacity", 110, 0, 255), slider("radius", "Corner radius", 0, 0, 7), toggle("border", "Panel border", false)));
+                slider("opacity", "Panel opacity", 110, 0, 255), slider("radius", "Corner radius", 0, 0, 7), toggle("border", "Panel border", false), toggle("mainmenu", "Aether main menu", true)));
         add(new Module("menusky", "Aether Sky", VISUAL, true, null));
         add(new Module("deathanim", "Death Animations", VISUAL, false, null, choice("style", "Style", "rise", "spin", "sink", "flip"),
                 toggle("particles", "Soul particles", true), toggle("own", "Watch your own death", true)));

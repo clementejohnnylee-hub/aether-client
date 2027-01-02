@@ -4,7 +4,6 @@ import aether.client.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
 /** A quiet main menu over the slowly turning, blurred world, with shortcuts round the edges. */
@@ -43,7 +42,7 @@ public final class TitleMenuScreen extends AetherScreen {
 
 		iconButton(g, "mods", Icons.Icon.GRID, cx - 41, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new ModsScreen(this)));
 		iconButton(g, "wardrobe", Icons.Icon.SHIRT, cx - 19, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new WardrobeScreen(this)));
-		iconButton(g, "options", Icons.Icon.GEAR, cx + 3, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+		iconButton(g, "options", Icons.Icon.GEAR, cx + 3, height - 26, mouseX, mouseY, () -> minecraft.setScreen(new MenuScreen(this)));
 		iconButton(g, "language", Icons.Icon.GLOBE, cx + 25, height - 26, mouseX, mouseY,
 				() -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
 		iconButton(g, "quit", Icons.Icon.CLOSE, width - 25, 8, mouseX, mouseY, minecraft::stop);
