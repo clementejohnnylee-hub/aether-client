@@ -68,6 +68,7 @@ public class AetherGameTest implements FabricClientGameTest {
 		click("single");
 		context.waitTicks(20);
 		check("Singleplayer opens the world list or world creation", mc -> !(mc.screen instanceof TitleMenuScreen));
+		context.takeScreenshot("aether-sky");
 		context.setScreen(TitleMenuScreen::new);
 		context.waitTicks(5);
 		click("multi");
@@ -474,11 +475,6 @@ public class AetherGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		context.takeScreenshot("theme-hud");
-		context.runOnClient(mc -> AetherClient.module("menusky").enabled = true);
-		context.setScreen(() -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(null));
-		context.waitTicks(5);
-		context.takeScreenshot("aether-sky");
-		context.setScreen(() -> null);
 		context.runOnClient(mc -> AetherClient.module("deathanim").enabled = true);
 		world.getServer().runCommand("summon husk ^ ^ ^4 {NoAI:1b}");
 		context.waitTicks(5);
@@ -491,8 +487,11 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.takeScreenshot("death-cam");
 		context.waitTicks(60);
 		context.runOnClient(mc -> mc.player.respawn());
-		context.waitTicks(40);
-		check("the view returns after respawning", mc -> !mc.player.isDeadOrDying() && mc.options.getCameraType().isFirstPerson());
+		context.waitFor(mc -> mc.player != null && !mc.player.isDeadOrDying(), 400);
+		context.waitTicks(10);
+		org.slf4j.LoggerFactory.getLogger("aether-test").info("after respawn: camera {}, screen {}",
+				context.computeOnClient(mc -> mc.options.getCameraType()), context.computeOnClient(mc -> String.valueOf(mc.screen)));
+		check("the view returns after respawning", mc -> mc.options.getCameraType().isFirstPerson());
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());
