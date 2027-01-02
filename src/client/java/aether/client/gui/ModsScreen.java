@@ -5,9 +5,6 @@ import aether.client.Ui;
 import aether.core.Module;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.util.List;
@@ -76,6 +73,7 @@ public final class ModsScreen extends AetherScreen {
 		}
 		int sx = x0 + (all.size() + 1) * (chip + 3) + 2, sw = left + panelW - 6 - sx;
 		Ui.round(g, sx, top + 32, sw, 16, 5, 0x26FFFFFF);
+		field("search", sx, top + 32, sw, 16);
 		Icons.draw(g, Icons.Icon.SEARCH, sx + 8, top + 40, 7, Ui.MUTED);
 		Ui.text(g, Ui.trim(query.isEmpty() ? "search..." : query + "_", sw - 18), sx + 15, top + 36, query.isEmpty() ? Ui.MUTED : Ui.WHITE, false);
 
@@ -171,18 +169,14 @@ public final class ModsScreen extends AetherScreen {
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
-		if (query.length() < 20) query += event.codepointAsString();
+	void type(String text) {
+		if (query.length() < 20) query += text;
 		scroll = 0;
-		return true;
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !query.isEmpty()) {
-			query = query.substring(0, query.length() - 1);
-			return true;
-		}
-		return super.keyPressed(event);
+	void erase() {
+		if (!query.isEmpty()) query = query.substring(0, query.length() - 1);
+		scroll = 0;
 	}
 }

@@ -64,6 +64,16 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.takeScreenshot("title");
 		click("mods");
 		check("title button opens the Mods Menu", mc -> mc.screen instanceof ModsScreen);
+		click("search");
+		for (String key : new String[] {"kb:z", "kb:o", "kb:o", "kb:m"}) click(key);
+		context.takeScreenshot("keyboard-search");
+		context.runOnClient(mc -> {
+			if (((ModsScreen) mc.screen).centre("set:zoom") == null || ((ModsScreen) mc.screen).centre("set:fps") != null) {
+				throw new AssertionError("Typing on the on-screen keyboard did not filter the mods");
+			}
+		});
+		for (int i = 0; i < 4; i++) click("kb:erase");
+		click("kb:done");
 		click("back");
 		click("single");
 		context.waitTicks(20);
@@ -82,6 +92,12 @@ public class AetherGameTest implements FabricClientGameTest {
 		click("use:Alex_PH");
 		check("an offline name can be picked", mc -> mc.getUser().getName().equals("Alex_PH"));
 		context.takeScreenshot("accounts");
+		click("use-launcher");
+		click("name");
+		for (String key : new String[] {"kb:shift", "kb:s", "kb:a", "kb:m", "kb:x", "kb:erase"}) click(key);
+		context.takeScreenshot("keyboard-accounts");
+		click("kb:done");
+		check("a name tapped on the on-screen keyboard is added and used", mc -> mc.getUser().getName().equals("Sam"));
 		click("use-launcher");
 		check("the launcher account can be restored", mc -> !mc.getUser().getName().equals("Alex_PH"));
 		click("use:Alex_PH");

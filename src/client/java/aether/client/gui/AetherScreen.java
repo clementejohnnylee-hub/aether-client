@@ -33,6 +33,87 @@ public abstract class AetherScreen extends Screen {
 	/** A short message such as "Code copied", shown along the bottom. */
 	String status = "";
 
+	/** Phone launchers do not open a keyboard when a box is tapped, so the screens bring their own. */
+	private boolean keyboard, shift;
+	private static final String[] KEYS = {"1234567890", "qwertyuiop", "asdfghjkl-", "zxcvbnm_"};
+	private static final int KEY_H = 17, KEYBOARD_H = (KEYS.length + 1) * KEY_H + 6;
+
+	/** Text from the on-screen keyboard or a real one. */
+	void type(String text) {
+	}
+
+	void erase() {
+	}
+
+	/** The Done key, or Enter. */
+	void done() {
+	}
+
+	/** Makes an area open the keyboard when tapped. */
+	void field(String id, int x, int y, int w, int h) {
+		zone(id, x, y, w, h, () -> keyboard = true);
+	}
+
+	boolean typing() {
+		return keyboard;
+	}
+
+	private void keys(GuiGraphics g, int mouseX, int mouseY) {
+		g.nextStratum();
+		int w = Math.min(320, width - 8), x = (width - w) / 2, y = height - KEYBOARD_H;
+		Ui.round(g, x - 3, y, w + 6, KEYBOARD_H, 5, 0xFF0F1013);
+		// Nothing under the keyboard can be pressed through it.
+		zone("kb:back", x - 3, y, w + 6, KEYBOARD_H, () -> {
+		});
+		float step = w / 10f;
+		for (int row = 0; row < KEYS.length; row++) {
+			String keys = KEYS[row];
+			float from = x + (10 - keys.length()) * step / 2;
+			for (int i = 0; i < keys.length(); i++) {
+				String key = String.valueOf(keys.charAt(i));
+				String label = shift ? key.toUpperCase(java.util.Locale.ROOT) : key;
+				key(g, "kb:" + key, label, Math.round(from + i * step), y + 3 + row * KEY_H, Math.round(step) - 2, mouseX, mouseY, () -> {
+					type(label);
+					shift = false;
+				});
+			}
+		}
+		int last = y + 3 + KEYS.length * KEY_H, quarter = w / 4;
+		key(g, "kb:shift", shift ? "SHIFT ON" : "Shift", x, last, quarter - 2, mouseX, mouseY, () -> shift = !shift);
+		key(g, "kb:space", "Space", x + quarter, last, quarter - 2, mouseX, mouseY, () -> type(" "));
+		key(g, "kb:erase", "Delete", x + quarter * 2, last, quarter - 2, mouseX, mouseY, this::erase);
+		key(g, "kb:done", "Done", x + quarter * 3, last, w - quarter * 3, mouseX, mouseY, () -> {
+			keyboard = false;
+			done();
+		});
+	}
+
+	private void key(GuiGraphics g, String id, String label, int x, int y, int w, int mouseX, int mouseY, Runnable action) {
+		Ui.round(g, x, y, w, KEY_H - 2, 3, over(mouseX, mouseY, x, y, w, KEY_H - 2) ? 0xFF6A6B74 : 0xFF2C2D34);
+		Ui.center(g, label, x + w / 2, y + 3, Ui.WHITE);
+		zone(id, x, y, w, KEY_H - 2, action);
+	}
+
+	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+		type(event.codepointAsString());
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE) {
+			erase();
+			return true;
+		}
+		if (keyboard && event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER) {
+			keyboard = false;
+			done();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
 	AetherScreen(String title, Screen parent) {
 		super(Component.literal(title));
 		this.parent = parent;
@@ -54,6 +135,11 @@ public abstract class AetherScreen extends Screen {
 		scroll = Math.clamp(scroll, 0, maxScroll);
 		frame(g, mouseX, mouseY);
 		draw(g, mouseX, mouseY);
+		if (keyboard) {
+			// Room to scroll the end of a list up from behind the keyboard.
+			if (maxScroll > 0) maxScroll += KEYBOARD_H;
+			keys(g, mouseX, mouseY);
+		}
 		if (!status.isEmpty()) Ui.text(g, status, left + 8, top + panelH - 12, Ui.MUTED, false);
 		super.render(g, mouseX, mouseY, partialTick);
 	}
@@ -148,14 +234,14 @@ public abstract class AetherScreen extends Screen {
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
 		travelled += Math.abs(dy);
 		if (held != null && held.press != null) held.press.accept(event.x());
-		else if (maxScroll > 0 && travelled > 4) scroll -= dy;
+		else if (maxScroll > 0 && travelled > 8) scroll -= dy;
 		return true;
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		Zone up = at(event.x(), event.y());
-		if (held != null && held.click != null && up != null && up.id.equals(held.id) && travelled <= 4) held.click.run();
+		if (held != null && held.click != null && up != null && up.id.equals(held.id) && travelled <= 8) held.click.run();
 		held = null;
 		super.mouseReleased(event);
 		return true;

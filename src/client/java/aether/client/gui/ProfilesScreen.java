@@ -4,9 +4,6 @@ import aether.client.Ui;
 import aether.client.AetherClient;
 import aether.core.ProfileStore;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.io.IOException;
@@ -54,6 +51,7 @@ public final class ProfilesScreen extends AetherScreen {
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
 		Ui.round(g, left + 8, top + 28, panelW - 76, 16, 5, 0x26FFFFFF);
 		Ui.text(g, name.isEmpty() ? "Type a new profile name" : name + "_", left + 14, top + 32, name.isEmpty() ? Ui.MUTED : Ui.WHITE, false);
+		field("name", left + 8, top + 28, panelW - 76, 16);
 		button(g, "save", "Save", left + panelW - 62, top + 28, 56, ON, mouseX, mouseY, this::save);
 		int from = top + 50, to = top + panelH - 40;
 		maxScroll = Math.max(0, names.size() * ROW - (to - from));
@@ -93,18 +91,12 @@ public final class ProfilesScreen extends AetherScreen {
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
-		String typed = event.codepointAsString();
-		if (name.length() < 24 && typed.matches("[A-Za-z0-9 _-]")) name += typed;
-		return true;
+	void type(String text) {
+		if (name.length() < 24 && text.matches("[A-Za-z0-9 _-]")) name += text;
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !name.isEmpty()) {
-			name = name.substring(0, name.length() - 1);
-			return true;
-		}
-		return super.keyPressed(event);
+	void erase() {
+		if (!name.isEmpty()) name = name.substring(0, name.length() - 1);
 	}
 }
