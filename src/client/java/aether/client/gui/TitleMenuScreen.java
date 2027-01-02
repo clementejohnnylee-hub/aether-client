@@ -27,7 +27,7 @@ public final class TitleMenuScreen extends AetherScreen {
 	void draw(GuiGraphics g, int mouseX, int mouseY) {
 		int cx = width / 2, mid = height / 2;
 		int logo = Math.max(28, Math.min(64, mid - 34));
-		Ui.logo(g, cx, mid - 22 - logo * 0.6f, logo * 1.35f, aether.client.Theme.tint());
+		Ui.logo(g, cx, mid - 24 - logo / 2f, logo, aether.client.Theme.tint());
 		Ui.center(g, "AETHER CLIENT", cx, mid - 22, Ui.WHITE);
 		String account = minecraft.getUser().getName();
 		int chip = Ui.width(account) + 26;

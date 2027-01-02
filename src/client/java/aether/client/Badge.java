@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 public final class Badge {
 	public static final int MARK = 0x80;
-	private static final Style FONT = Style.EMPTY.withColor(0xFFFFFF)
+	private static final Style FONT = Style.EMPTY.withColor(0x78BEFF)
 			.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("aether", "badge")));
 	private static final Set<UUID> SEEN = new HashSet<>();
 	private static boolean sent = true;

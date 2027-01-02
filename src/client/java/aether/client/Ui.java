@@ -195,14 +195,14 @@ public final class Ui {
 	/** The Aether mark: a peaked A whose crossbar is a four point star. */
 	private static java.awt.image.BufferedImage mark;
 
-	/** The Aether logo, in its own colours; only the transparency of the given colour is used. */
+	/** The white Aether mark, tinted with the given colour. */
 	public static void logo(GuiGraphics g, float cx, float cy, float size, int color) {
 		int px = Math.max(16, Math.round(size * density(g)));
 		Identifier id = image("logo" + px, px, px, 4, (x, y) -> sample(x / px, y / px));
 		g.pose().pushMatrix();
 		g.pose().translate(cx - size / 2, cy - size / 2);
 		g.pose().scale(size / px, size / px);
-		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0f, 0f, px, px, px, px, color | 0x00FFFFFF);
+		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0f, 0f, px, px, px, px, color);
 		g.pose().popMatrix();
 	}
 
