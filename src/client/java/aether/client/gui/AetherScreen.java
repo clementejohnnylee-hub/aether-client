@@ -140,7 +140,7 @@ public abstract class AetherScreen extends Screen {
 			if (maxScroll > 0) maxScroll += KEYBOARD_H;
 			keys(g, mouseX, mouseY);
 		}
-		if (!status.isEmpty()) Ui.text(g, status, left + 8, top + panelH - 12, Ui.MUTED, false);
+		if (!status.isEmpty() && !keyboard) Ui.text(g, status, left + 8, top + panelH - 12, Ui.MUTED, false);
 		super.render(g, mouseX, mouseY, partialTick);
 	}
 
