@@ -193,25 +193,29 @@ public final class Ui {
 	}
 
 	/** The Aether mark: a peaked A whose crossbar is a four point star. */
+	private static java.awt.image.BufferedImage mark;
+
+	/** The Aether logo, in its own colours; only the transparency of the given colour is used. */
 	public static void logo(GuiGraphics g, float cx, float cy, float size, int color) {
 		int px = Math.max(16, Math.round(size * density(g)));
-		Identifier id = image("logo" + px, px, px, 4, (x, y) -> {
-			double u = x / px - 0.5, v = y / px - 0.5;
-			boolean legs = line(u, v, -0.02, -0.38, -0.33, 0.36) || line(u, v, 0.02, -0.38, 0.33, 0.36);
-			boolean star = Math.sqrt(Math.abs(u)) + Math.sqrt(Math.abs(v - 0.17)) < 0.43;
-			return legs || star ? 0xFFFFFFFF : 0;
-		});
+		Identifier id = image("logo" + px, px, px, 4, (x, y) -> sample(x / px, y / px));
 		g.pose().pushMatrix();
 		g.pose().translate(cx - size / 2, cy - size / 2);
 		g.pose().scale(size / px, size / px);
-		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0f, 0f, px, px, px, px, color);
+		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0f, 0f, px, px, px, px, color | 0x00FFFFFF);
 		g.pose().popMatrix();
 	}
 
-	private static boolean line(double x, double y, double ax, double ay, double bx, double by) {
-		double dx = bx - ax, dy = by - ay;
-		double t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-		return Math.hypot(x - ax - t * dx, y - ay - t * dy) < 0.055;
+	private static int sample(double u, double v) {
+		if (mark == null) {
+			// Read from the jar, as resources are not loaded yet on the loading screen.
+			try (java.io.InputStream in = Ui.class.getResourceAsStream("/assets/aether/textures/logo.png")) {
+				mark = javax.imageio.ImageIO.read(in);
+			} catch (java.io.IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+		}
+		return mark.getRGB(Math.min(mark.getWidth() - 1, (int) (u * mark.getWidth())), Math.min(mark.getHeight() - 1, (int) (v * mark.getHeight())));
 	}
 
 	// ---- animation ----

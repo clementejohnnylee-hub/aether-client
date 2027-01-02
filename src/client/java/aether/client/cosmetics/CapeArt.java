@@ -9,6 +9,7 @@ public final class CapeArt {
 	private static final int STILL = 8, MOVING = 4, FRAMES = 16;
 
 	public static Identifier texture(Cosmetic cape, int color, double time) {
+		if (cape.id.startsWith("sat_")) return SaturnCapes.texture(cape, color, time);
 		boolean moving = cape.animated;
 		int frame = moving ? (int) Math.floorMod((long) (time * 10), (long) FRAMES) : 0;
 		int detail = moving ? MOVING : STILL;
@@ -19,6 +20,7 @@ public final class CapeArt {
 
 	/** Colour at a point of a 64 by 32 cape; the visible back is x 1 to 11, y 1 to 17. */
 	static int pixel(String id, int c, double x, double y, double phase) {
+		if (id.startsWith("sat_")) return SaturnCapes.pixel(id, c, x, y, phase);
 		double lx = x >= 12 && x < 22 ? x - 12 : x - 1;
 		double ly = y - 1;
 		double dx = lx - 5, dy = ly - 7;

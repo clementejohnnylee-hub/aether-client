@@ -576,6 +576,20 @@ public class AetherGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		context.takeScreenshot("new-c-front");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"sat_wings_dragon", "sat_hat_witch", "sat_pet_saturn", "sat_cape_saturn", "sat_aura_runes"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("sat-a");
+		context.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (String id : new String[] {"sat_wings_aurora", "sat_halo_saturn", "sat_back_swords", "sat_face_kitsune", "sat_cape_lava", "sat_pet_dragon"}) Wardrobe.equip(Wardrobe.byId(id));
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("sat-b");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		context.setScreen(() -> new WardrobeScreen(null));
 		context.waitTicks(5);
