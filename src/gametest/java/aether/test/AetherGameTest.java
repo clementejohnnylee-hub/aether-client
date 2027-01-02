@@ -124,7 +124,7 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.setScreen(TitleMenuScreen::new);
 		context.waitTicks(5);
 		click("options");
-		check("Options opens", mc -> mc.screen instanceof OptionsScreen);
+		check("the gear opens settings", mc -> mc.screen instanceof aether.client.gui.MenuScreen);
 		context.runOnClient(mc -> AetherClient.customTitle = false);
 		context.setScreen(TitleScreen::new);
 		context.waitTicks(5);
