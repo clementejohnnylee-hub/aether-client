@@ -33,9 +33,10 @@ public final class MenuScreen extends AetherScreen {
 				page = name;
 				scroll = 0;
 				confirmReset = false;
+				status = "";
 			});
 		}
-		int from = top + 28, to = top + panelH - 6;
+		int from = top + 28, to = top + panelH - (status.isEmpty() ? 6 : 16);
 		x = left + SIDE + 4;
 		w = panelW - SIDE - 12;
 		y = from - (int) scroll;
