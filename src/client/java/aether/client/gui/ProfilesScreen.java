@@ -61,7 +61,7 @@ public final class ProfilesScreen extends AetherScreen {
 		int y = from - (int) scroll;
 		for (String n : names) {
 			Ui.text(g, n, left + 8, y + 4, 0xFFFFFFFF, false);
-			button(g, "load:" + n, "Load", left + panelW - 102, y, 46, ACCENT, mouseX, mouseY, () -> {
+			button(g, "load:" + n, "Load", left + panelW - 102, y, 46, aether.client.Theme.accent(), mouseX, mouseY, () -> {
 				status = AetherClient.profiles.load(n, AetherClient.MODULES) ? "Loaded " + n : "That profile is damaged";
 				AetherClient.save();
 			});

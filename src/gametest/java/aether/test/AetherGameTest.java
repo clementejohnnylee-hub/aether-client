@@ -451,6 +451,48 @@ public class AetherGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.takeScreenshot("nametag");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		// ---- merged from Saturn ----
+		check("the server passes your Aether mark back", mc -> aether.client.Badge.marked(mc.player));
+		context.runOnClient(mc -> AetherClient.module("badge").enabled = false);
+		context.waitTicks(15);
+		check("turning the logo off removes the mark", mc -> !aether.client.Badge.marked(mc.player));
+		context.runOnClient(mc -> {
+			AetherClient.module("badge").enabled = true;
+			aether.client.Boost.POTATO.apply();
+		});
+		context.waitTicks(5);
+		check("FPS Boost changes the video settings", mc -> mc.options.renderDistance().get() == 3 && !mc.options.entityShadows().get());
+		context.runOnClient(mc -> {
+			aether.client.Boost.BALANCED.apply();
+			AetherClient.MODULES.all().forEach(m -> m.enabled = false);
+			AetherClient.module("fps").enabled = true;
+			var theme = AetherClient.module("theme");
+			theme.enabled = true;
+			theme.setting("accent").set("gold");
+			theme.setting("radius").set(5.0);
+			theme.setting("border").set(true);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("theme-hud");
+		context.runOnClient(mc -> AetherClient.module("menusky").enabled = true);
+		context.setScreen(() -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(null));
+		context.waitTicks(5);
+		context.takeScreenshot("aether-sky");
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> AetherClient.module("deathanim").enabled = true);
+		world.getServer().runCommand("summon husk ^ ^ ^4 {NoAI:1b}");
+		context.waitTicks(5);
+		world.getServer().runCommand("kill @e[type=husk]");
+		context.waitTicks(8);
+		context.takeScreenshot("death-animation");
+		world.getServer().runCommand("kill @a");
+		context.waitTicks(10);
+		check("you get to watch your own death", mc -> aether.client.Death.watching() && !mc.options.getCameraType().isFirstPerson());
+		context.takeScreenshot("death-cam");
+		context.waitTicks(60);
+		context.runOnClient(mc -> mc.player.respawn());
+		context.waitTicks(40);
+		check("the view returns after respawning", mc -> !mc.player.isDeadOrDying() && mc.options.getCameraType().isFirstPerson());
 		context.runOnClient(mc -> AetherClient.MODULES.all().forEach(Module::reset));
 		context.waitTicks(5);
 		check("turning them off restores the options", mc -> mc.options.gamma().get() <= 1 && !mc.options.toggleCrouch().get());

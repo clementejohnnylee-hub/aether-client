@@ -99,6 +99,10 @@ public class AetherClient implements ClientModInitializer {
 
 		// Touch players have no Right Shift, so the menu is also a button.
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			// Buttons cannot be pressed while you are watching your own death.
+			if (screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+				net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register((s, click) -> !Death.watching());
+			}
 			if (screen instanceof PauseScreen || screen instanceof TitleScreen) {
 				Screens.getButtons(screen).add(Button.builder(Component.literal("Aether"), b -> client.setScreen(new ModsScreen(screen)))
 						.bounds(width - 64, 4, 60, 20).build());
@@ -148,6 +152,10 @@ public class AetherClient implements ClientModInitializer {
 		long now = System.currentTimeMillis();
 		if (KeyBindingHelper.getBoundKeyOf(mc.options.keyAttack).equals(key)) LEFT.click(now);
 		if (KeyBindingHelper.getBoundKeyOf(mc.options.keyUse).equals(key)) RIGHT.click(now);
+	}
+
+	public static boolean ready() {
+		return MODULES != null && accounts != null;
 	}
 
 	private static void tick(Minecraft mc) {

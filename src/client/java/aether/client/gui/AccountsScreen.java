@@ -37,7 +37,7 @@ public final class AccountsScreen extends AetherScreen {
 
 		boolean launcher = Session.isLauncher(minecraft);
 		Ui.text(g, Session.launcherName(minecraft) + " (launcher account)", left + 8, top + 54, Ui.WHITE, false);
-		button(g, "use-launcher", launcher ? "In use" : "Use", left + panelW - 102, top + 50, 46, launcher ? ON : ACCENT, mouseX, mouseY, () -> {
+		button(g, "use-launcher", launcher ? "In use" : "Use", left + panelW - 102, top + 50, 46, launcher ? ON : aether.client.Theme.accent(), mouseX, mouseY, () -> {
 			Session.useLauncher(minecraft);
 			status = "Playing as " + minecraft.getUser().getName();
 		});
@@ -49,7 +49,7 @@ public final class AccountsScreen extends AetherScreen {
 		for (String n : AetherClient.accounts.names()) {
 			boolean used = !launcher && minecraft.getUser().getName().equals(n);
 			Ui.text(g, n, left + 8, y + 4, Ui.WHITE, false);
-			button(g, "use:" + n, used ? "In use" : "Use", left + panelW - 102, y, 46, used ? ON : ACCENT, mouseX, mouseY, () -> {
+			button(g, "use:" + n, used ? "In use" : "Use", left + panelW - 102, y, 46, used ? ON : aether.client.Theme.accent(), mouseX, mouseY, () -> {
 				Session.useOffline(minecraft, n);
 				status = "Playing as " + n;
 			});

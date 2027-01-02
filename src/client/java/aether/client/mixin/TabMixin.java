@@ -28,6 +28,6 @@ public class TabMixin {
 
 	@Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
 	private void aether$badge(PlayerInfo info, CallbackInfoReturnable<Component> cir) {
-		if (Badge.isYou(info.getProfile().id())) cir.setReturnValue(Badge.before(cir.getReturnValue()));
+		if (Badge.has(info.getProfile().id())) cir.setReturnValue(Badge.before(cir.getReturnValue()));
 	}
 }

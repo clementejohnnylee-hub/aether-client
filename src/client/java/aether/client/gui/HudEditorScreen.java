@@ -48,8 +48,8 @@ public final class HudEditorScreen extends AetherScreen {
 			int[] b = Hud.draw(g, m, true);
 			if (b == null) continue;
 			boxes.put(m, b);
-			Ui.ring(g, b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4, 4, m == selected ? AetherScreen.ACCENT : 0x80FFFFFF);
-			if (m == selected) Ui.dot(g, b[0] + b[2], b[1] + b[3], HANDLE / 2f, AetherScreen.ACCENT);
+			Ui.ring(g, b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4, 4, m == selected ? aether.client.Theme.accent() : 0x80FFFFFF);
+			if (m == selected) Ui.dot(g, b[0] + b[2], b[1] + b[3], HANDLE / 2f, aether.client.Theme.accent());
 		}
 		int cx = width / 2, cy = height / 2;
 		Ui.logo(g, cx, cy - 44, 44, Ui.WHITE);

@@ -29,6 +29,18 @@ public final class Ui {
 		return color & 0x00FFFFFF | alpha << 24;
 	}
 
+	/** A night sky with a soft glow in the theme colour and twinkling stars. */
+	public static void sky(GuiGraphics g, int width, int height) {
+		g.fill(0, 0, width, height, 0xFF0B0C14);
+		g.fillGradient(0, height / 3, width, height, 0x00000000, alpha(Theme.accent(), 0x60));
+		long now = System.currentTimeMillis();
+		for (int i = 0; i < 70; i++) {
+			int x = Math.floorMod(i * 7919, Math.max(1, width)), y = Math.floorMod(i * 104729, Math.max(1, height));
+			int bright = (int) (120 + 110 * Math.sin(now / 700.0 + i));
+			dot(g, x, y, i % 9 == 0 ? 1.1f : 0.6f, alpha(WHITE, Math.max(20, bright)));
+		}
+	}
+
 	// ---- text ----
 
 	private static Component styled(String text) {

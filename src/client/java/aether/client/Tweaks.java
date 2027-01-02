@@ -87,6 +87,8 @@ public final class Tweaks {
 	}
 
 	public static void tick(Minecraft mc) {
+		Death.tick(mc);
+		Badge.tick(mc);
 		borrow("fullbright", mc.options.gamma(), 16.0, on("fullbright"));
 		borrow("hurtcam", mc.options.damageTiltStrength(), 0.0, on("hurtcam"));
 		borrow("fov", mc.options.fovEffectScale(), 0.0, on("fov"));

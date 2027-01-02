@@ -100,7 +100,7 @@ public final class WardrobeScreen extends AetherScreen {
 		});
 		for (int i = 0; i < TABS.length; i++) {
 			int index = i;
-			button(g, "cat:" + TABS[i], TABS[i], left + 6, top + 26 + i * 19, SIDE, tab == i ? ACCENT : CARD, mouseX, mouseY, () -> select(index));
+			button(g, "cat:" + TABS[i], TABS[i], left + 6, top + 26 + i * 19, SIDE, tab == i ? aether.client.Theme.accent() : CARD, mouseX, mouseY, () -> select(index));
 		}
 		preview(g, mouseX, mouseY);
 		if (emotes()) emoteList(g, mouseX, mouseY);
@@ -225,7 +225,7 @@ public final class WardrobeScreen extends AetherScreen {
 		int x = gridX(), y = previewY(), w = Math.min(160, gridW());
 		for (String name : Emotes.NAMES) {
 			String label = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-			button(g, "emote:" + name, label, x, y, w, name.equals(Emotes.current()) ? ACCENT : CARD, mouseX, mouseY, () -> {
+			button(g, "emote:" + name, label, x, y, w, name.equals(Emotes.current()) ? aether.client.Theme.accent() : CARD, mouseX, mouseY, () -> {
 				// The preview shows it here; "Play in world" shows it on you.
 				Emotes.play(name);
 				status = "";

@@ -16,7 +16,7 @@ import java.util.function.DoubleConsumer;
  * never presses anything, and the panel is sized to the screen it is on.
  */
 public abstract class AetherScreen extends Screen {
-	static final int ACCENT = 0xFF5A5C66, PANEL = 0xEE0F1013, CARD = 0xFF1D1E23, ON = 0xFF2A9459, OFF = 0xFF41424B;
+	static final int PANEL = 0xEE0F1013, CARD = 0xFF1D1E23, ON = 0xFF2A9459, OFF = 0xFF41424B;
 	static final int ROW = 22;
 
 	private record Zone(String id, int x, int y, int w, int h, Runnable click, DoubleConsumer press) {

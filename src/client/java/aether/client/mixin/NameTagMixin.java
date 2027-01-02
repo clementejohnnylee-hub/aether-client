@@ -22,6 +22,6 @@ public class NameTagMixin {
 
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void aether$badge(Avatar avatar, AvatarRenderState state, float partial, CallbackInfo ci) {
-		if (state.nameTag != null && Badge.isYou(avatar.getUUID())) state.nameTag = Badge.before(state.nameTag);
+		if (state.nameTag != null && avatar instanceof net.minecraft.world.entity.player.Player player && Badge.has(player)) state.nameTag = Badge.before(state.nameTag);
 	}
 }

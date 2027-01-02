@@ -44,7 +44,7 @@ public final class SettingsScreen extends AetherScreen {
 				case SLIDER -> {
 					double part = (s.number() - s.min) / (s.max - s.min);
 					Ui.round(g, control, y, w, 16, 6, CARD);
-					Ui.round(g, control, y, (float) (w * part), 16, 6, ACCENT);
+					Ui.round(g, control, y, (float) (w * part), 16, 6, aether.client.Theme.accent());
 					String value = s.number() == Math.rint(s.number()) ? String.valueOf((int) s.number()) : String.format(Locale.ROOT, "%.1f", s.number());
 					Ui.text(g, value, control + (w - Ui.width(value)) / 2, y + 4, 0xFFFFFFFF, true);
 					slide("opt:" + s.id, control, y, w, 16, at -> s.set(Math.round((s.min + at * (s.max - s.min)) * 10) / 10.0));
@@ -68,8 +68,17 @@ public final class SettingsScreen extends AetherScreen {
 			button(g, "browse", "Browse screenshots", left + 6, top + panelH - 40, panelW - 12, CARD, mouseX, mouseY,
 					() -> minecraft.setScreen(new ScreenshotsScreen(this)));
 		}
-		button(g, "toggle", module.enabled ? "Mod is ON" : "Mod is OFF", left + 6, top + panelH - 20, panelW / 2 - 8,
+		if (module.id.equals("fpsboost")) {
+			int by = from;
+			for (aether.client.Boost boost : aether.client.Boost.values()) {
+				button(g, "boost:" + boost.name(), boost.label, left + 20, by, panelW - 40, CARD, mouseX, mouseY, () -> {
+					boost.apply();
+					status = boost.label + " applied";
+				});
+				by += ROW;
+			}
+		} else button(g, "toggle", module.enabled ? "Mod is ON" : "Mod is OFF", left + 6, top + panelH - 20, panelW / 2 - 8,
 				module.enabled ? ON : OFF, mouseX, mouseY, () -> module.enabled = !module.enabled);
-		button(g, "reset", "Reset to default", left + panelW / 2 + 2, top + panelH - 20, panelW / 2 - 8, CARD, mouseX, mouseY, module::reset);
+		if (!module.id.equals("fpsboost")) button(g, "reset", "Reset to default", left + panelW / 2 + 2, top + panelH - 20, panelW / 2 - 8, CARD, mouseX, mouseY, module::reset);
 	}
 }

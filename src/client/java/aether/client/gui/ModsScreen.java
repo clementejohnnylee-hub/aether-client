@@ -68,7 +68,7 @@ public final class ModsScreen extends AetherScreen {
 			Module.Category c = i == 0 ? null : all.get(i - 1);
 			String label = c == null ? "All" : c == Module.Category.HUD ? "HUD" : c == Module.Category.PVP ? "PvP"
 					: c.name().charAt(0) + c.name().substring(1).toLowerCase(Locale.ROOT);
-			button(g, "tab:" + label, label, x0 + i * (chip + 3), top + 32, chip, category == c ? ACCENT : CARD, mouseX, mouseY, () -> {
+			button(g, "tab:" + label, label, x0 + i * (chip + 3), top + 32, chip, category == c ? aether.client.Theme.accent() : CARD, mouseX, mouseY, () -> {
 				category = c;
 				query = "";
 				scroll = 0;
@@ -121,7 +121,7 @@ public final class ModsScreen extends AetherScreen {
 			y += 18;
 		}
 		if (profiles.isEmpty()) Ui.text(g, "None saved", left + 8, y + 2, 0xFF6A6B74, false);
-		button(g, "page:HUD Editor", "Edit HUD", left + 4, top + panelH - 21, SIDE - 9, ACCENT, mouseX, mouseY,
+		button(g, "page:HUD Editor", "Edit HUD", left + 4, top + panelH - 21, SIDE - 9, aether.client.Theme.accent(), mouseX, mouseY,
 				() -> minecraft.setScreen(new HudEditorScreen(this)));
 	}
 
@@ -163,6 +163,9 @@ public final class ModsScreen extends AetherScreen {
 			case "nickhider" -> Icons.Icon.PERSON;
 			case "menublur", "fog", "saturation2" -> Icons.Icon.CLOUD;
 			case "badge" -> Icons.Icon.SPARK;
+			case "theme", "menusky" -> Icons.Icon.SUN;
+			case "deathanim" -> Icons.Icon.HEART;
+			case "fpsboost" -> Icons.Icon.BOLT;
 			default -> Icons.Icon.GRID;
 		};
 	}

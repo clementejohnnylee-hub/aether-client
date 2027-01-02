@@ -30,7 +30,7 @@ public final class KeybindsScreen extends AetherScreen {
 			KeyMapping k = keys[i];
 			Ui.text(g, names[i], left + 8, y + 4, 0xFFFFFFFF, false);
 			String label = k == waiting ? "Press a key..." : k.getTranslatedKeyMessage().getString();
-			button(g, "key:" + i, label, left + panelW - 112, y, 106, k == waiting ? ACCENT : CARD, mouseX, mouseY, () -> waiting = k);
+			button(g, "key:" + i, label, left + panelW - 112, y, 106, k == waiting ? aether.client.Theme.accent() : CARD, mouseX, mouseY, () -> waiting = k);
 			boolean clash = !k.isUnbound() && Arrays.stream(minecraft.options.keyMappings).anyMatch(other -> other != k && other.same(k));
 			if (clash) Ui.text(g, "Also used by another control", left + 8, y + 15, 0xFFFF8080, false);
 			y += ROW + 8;
